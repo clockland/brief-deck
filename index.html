@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Solo Brief Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet, literary, minimal; a Japanese paperback cover.
+   IDEA: the page is a book cover: white field, one red sun, fine type, ruled lines.
+   PICTURE: a single vermilion circle beside the title; the dealt cards as plain ruled slips.
+   COLOUR and TYPE: paper white, ink black, one vermilion accent; Shippori Mincho + Zen Kaku Gothic New.
+   LAYOUT: title and sun, a hairline, controls, the hand, then brief/vault/history in two quiet columns. */
+:root{--bg:#fbfaf7;--bg2:#fbfaf7;--ink:#141414;--muted:#6f6d68;--card:#ffffff;--cink:#141414;--cmut:#55534f;--line:#dcdad4;--rule:#141414;--acc:#c8372d;--accink:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121212;--bg2:#121212;--ink:#ecebe7;--muted:#9b9993;--card:#181818;--cink:#ecebe7;--cmut:#aeaca6;--line:#333;--rule:#ecebe7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121212;--bg2:#121212;--ink:#ecebe7;--muted:#9b9993;--card:#181818;--cink:#ecebe7;--cmut:#aeaca6;--line:#333;--rule:#ecebe7;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header .wrap{position:relative}
+.masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding-bottom:clamp(22px,3vw,36px);border-bottom:1px solid var(--rule)}
+.sun{width:clamp(84px,13vw,168px);aspect-ratio:1;border-radius:50%;background:var(--acc)}
+h1{font:700 clamp(34px,5.4vw,56px)/1.08 "Shippori Mincho",serif;margin:0 0 12px;letter-spacing:.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:58ch;font-size:15px}
+h2{font:700 22px/1.3 "Shippori Mincho",serif;margin:0 0 12px}
+.controls{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;margin-top:26px}
+.f{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+input[type=number],textarea{font:16px "Zen Kaku Gothic New",sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--rule);border-radius:0;padding:8px 2px;min-height:44px}
+input[type=number]{width:84px}
+textarea{width:100%;min-height:180px;resize:vertical;line-height:1.6;border:1px solid var(--line);padding:10px 12px;font-size:15px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{background:transparent;color:var(--ink);border:0;border-left:1px solid var(--line);padding:0 14px;min-height:44px;font:400 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:transparent;color:var(--muted);font:400 14px "Zen Kaku Gothic New",sans-serif;cursor:pointer}
+.chip svg{width:13px;height:13px}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--rule)}
+.btn{min-height:44px;padding:0 22px;border:1px solid var(--ink);font:500 15px "Zen Kaku Gothic New",sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+.btn.sm{padding:0 14px;font-size:14px}
+#dealBtn{background:var(--acc);border-color:var(--acc);color:var(--accink);min-width:110px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:0;margin-top:34px;border-top:1px solid var(--rule);border-left:1px solid var(--line)}
+.card{position:relative;background:var(--card);color:var(--cink);padding:22px 20px 16px;min-height:300px;display:flex;flex-direction:column;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.card,.chip{--sc:currentColor!important}
+.card.vault{--sc:var(--acc)!important}
+.card.lock{box-shadow:inset 0 3px 0 var(--acc)}
+.card .top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.card .top svg{width:11px;height:11px;color:var(--cink)}
+.card.vault .top svg,.card.vault .top{color:var(--acc)}
+.card .lv{margin-left:auto;display:flex;gap:4px}
+.card .lv i{width:5px;height:5px;border-radius:50%;background:var(--cink);opacity:.15}
+.card .lv i.on{opacity:.85}
+.card h3{font:700 25px/1.25 "Shippori Mincho",serif;margin:26px 0 12px;text-wrap:balance;overflow-wrap:anywhere}
+.card p{margin:0;font-size:15px;color:var(--cmut)}
+.card .big{display:none}
+.card .act{color:var(--cink)}.card .act strong{font-weight:700}
+.card .vnote{margin-top:10px;font-size:13px;color:var(--muted)}
+.card a.open{display:inline-flex;align-items:center;min-height:44px;margin-top:4px;color:var(--acc);font-size:14px;text-underline-offset:4px}
+.card .acts{margin-top:auto;padding-top:16px;display:flex;gap:0;border-top:1px solid var(--line);margin-inline:-4px}
+.card .acts button{flex:1;min-height:44px;border:0;background:transparent;color:var(--muted);font:400 13px "Zen Kaku Gothic New",sans-serif;cursor:pointer;padding:0 4px}
+.card .acts button:hover{color:var(--cink)}
+.card .acts button[aria-pressed=true]{color:var(--acc)}
+.deal{animation:deal .6s ease both}
+@keyframes deal{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.deal{animation:none}}
+.empty{padding:48px;text-align:center;color:var(--muted);grid-column:1/-1;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lower{padding-top:0}
+.lower .wrap{border-top:1px solid var(--rule);padding-top:clamp(28px,4vw,48px)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px}
+pre{white-space:pre-wrap;background:transparent;color:var(--ink);border-left:2px solid var(--acc);padding:4px 0 4px 16px;font:14px/1.7 "Zen Kaku Gothic New",sans-serif;margin:0 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+details{border-top:1px solid var(--line);padding:12px 0;margin-top:18px}
+.cols>div>details:first-child{margin-top:0;border-top:0;padding-top:0}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:'+';margin-left:auto;color:var(--muted);font-size:20px}
+details[open]>summary::after{content:'−'}
+.hist ul{list-style:none;padding:0;margin:0}.hist li{margin-bottom:6px}
+.hist time{color:var(--muted);font-size:13px}
+.hist pre{margin-top:8px}
+.dh{font:700 17px/1.3 "Shippori Mincho",serif;margin:22px 0 8px}
+.dl{list-style:none;padding:0;margin:0}.dl li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.dl li span{flex:1 1 140px}.dl time{color:var(--muted);font-size:13px}
+#msg{color:var(--acc)}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100% - 32px);z-index:10}
+.toast.on{opacity:1}
+.btn.ghost[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+kbd{font:12px "Zen Kaku Gothic New",sans-serif;border:1px solid var(--line);padding:0 5px;color:var(--ink)}
+.keys{margin:14px 0 0}
+@media(hover:none){.keys{display:none}}
+textarea.notes{min-height:110px;margin-top:6px}
+.nl{margin-top:22px}
+/* material */
+.matband{padding-top:0}
+.matband .wrap{border-top:1px solid var(--rule);padding-top:clamp(28px,4vw,48px)}
+.mhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.mhead h2{margin:0}
+.mhead p{margin:0;flex:1 1 300px}
+.mrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px 36px;padding:24px 0;border-bottom:1px solid var(--line)}
+.ml{display:grid;gap:4px;align-content:start}
+.ml span{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.ml span svg{width:11px;height:11px;color:var(--ink)}
+.ml b{font:700 21px/1.3 "Shippori Mincho",serif;overflow-wrap:anywhere}
+.ml em{font-style:normal;font-size:12px;color:var(--acc)}
+.mc{display:grid;gap:14px;align-content:start}
+.mc p{margin:0}
+.ptop{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center}
+.kbd{width:min(100%,250px);height:auto;display:block;flex:none}
+.kbd .kw{fill:var(--card);stroke:var(--rule);stroke-width:1}
+.kbd .kb{fill:var(--ink)}
+.kbd .d{fill:var(--ink)}.kbd .db{fill:var(--bg)}.kbd .dr{fill:var(--acc)}.kbd .d2{fill:none;stroke:var(--acc);stroke-width:1.5}
+.names{font:500 19px/1.5 "Shippori Mincho",serif;letter-spacing:.06em;margin:0}
+.names .r{color:var(--acc)}
+.lab{font-size:13px;color:var(--muted);margin-right:10px;letter-spacing:0;font-family:"Zen Kaku Gothic New",sans-serif}
+.mline{font-size:15px;color:var(--ink)}
+.chs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chs span:not(.lab){border:1px solid var(--line);padding:2px 10px;font-size:15px;font-family:"Shippori Mincho",serif}
+.chs span small{color:var(--muted);margin-left:6px;font:12px "Zen Kaku Gothic New",sans-serif}
+.chs span.rest{color:var(--muted);border-style:dashed}
+.big-t{font:700 26px/1.2 "Shippori Mincho",serif;margin:0}
+.beats{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.beats .g{display:flex;gap:5px}
+.beats i{width:11px;height:11px;border-radius:50%;border:1px solid var(--ink)}
+.beats i.a{background:var(--ink)}.beats i.a2{background:var(--acc);border-color:var(--acc)}
+.rgrid{display:flex;flex-wrap:wrap;gap:0;border-left:1px solid var(--line)}
+.rgrid b{width:20px;height:22px;border:1px solid var(--line);border-left:0}
+.rgrid b.on{background:var(--ink);border-color:var(--ink)}
+.rgrid b.sus{background:color-mix(in srgb,var(--ink) 22%,transparent)}
+.rgrid b.beat{border-left:1px solid var(--rule)}
+.tl{position:relative;display:flex;border:1px solid var(--rule);min-height:66px}
+.tl .sg{padding:8px 10px;border-left:1px solid var(--line);overflow:hidden;display:grid;align-content:start;gap:2px;min-width:0}
+.tl .sg:first-child{border-left:0}
+.tl .sg b{font:700 15px/1.25 "Shippori Mincho",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .sg span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl .mk{position:absolute;bottom:0;width:0;border-left:2px solid var(--acc)}
+.tl .mk span{position:absolute;top:0;left:6px;font-size:12px;line-height:16px;color:var(--acc);white-space:nowrap}
+.tl .mk.rt span{left:auto;right:6px}
+.tlax{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:4px}
+.matempty{color:var(--muted);padding:24px 0;border-bottom:1px solid var(--line);margin:0}
+@media(max-width:600px){.mrow{grid-template-columns:1fr;gap:10px}}
+.handnav{display:none}
+@media(max-width:600px){
+ :root{--gut:max(5vw,16px,env(safe-area-inset-left,0px))}
+ header.band{padding-block:18px 24px}
+ .masthead{grid-template-columns:1fr auto;gap:14px;padding-bottom:14px}
+ h1{font-size:34px;margin-bottom:4px}
+ .sub{font-size:14px;line-height:1.5}.sub .more{display:none}
+ .sun{width:44px}
+ .controls{gap:12px 14px;margin-top:14px}
+ .f{gap:2px;font-size:12px}
+ input[type=number]{width:64px}
+ .seg button{padding:0 11px;font-size:14px}
+ #dealBtn,#rppBtn{flex:1 1 140px;padding:0 12px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin:14px calc(-1*var(--gut)) 0;padding:0 var(--gut);scrollbar-width:none;scroll-padding-inline:var(--gut)}
+ .chips::-webkit-scrollbar,.hand::-webkit-scrollbar{display:none}
+ .chip{flex:none;padding:0 12px}
+ .hand{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;
+  border:0;margin:16px calc(-1*var(--gut)) 0;padding:0 var(--gut) 2px;scroll-padding-inline:var(--gut);scrollbar-width:none}
+ .card{scroll-snap-align:start;min-height:0;border:1px solid var(--line);padding:16px 16px 10px}
+ .card h3{margin:14px 0 8px;font-size:23px}
+ .card p{font-size:15px;line-height:1.55}
+ .empty{border:1px solid var(--line)}
+ .handnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+ .handnav .btn{min-width:56px;font-size:18px}
+ .handnav span{margin:0;font-variant-numeric:tabular-nums}
+ .matband .wrap{padding-top:24px}
+ .mrow{padding:18px 0}
+ .ml b{font-size:20px}
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="masthead"><div>
+ <h1 id="title">Week 35 brief</h1>
+ <p class="sub">Concrete, suited constraint cards for a piece a week.<span class="more"> Pick the suits, set how hard, deal. Every so often a track from your vault of unfinished ideas turns up with a job to do. Each hand becomes real material: notes you can hear, a pulse, a map in bars.</span></p>
+ </div><div class="sun" aria-hidden="true"></div></div>
+ <div class="controls">
+  <label class="f">Week<input type="number" id="week" min="1" max="999" value="35"></label>
+  <div class="f">Intensity
+   <div class="seg" id="level"><button data-v="1">Gentle</button><button data-v="2">Firm</button><button data-v="3">Fierce</button></div></div>
+  <div class="f">Vault visits
+   <div class="seg" id="vfreq"><button data-v="0">Never</button><button data-v="1">Sometimes</button><button data-v="2">Often</button><button data-v="3">Always</button></div></div>
+  <button class="btn" id="dealBtn">Deal</button>
+  <button class="btn ghost" id="rppBtn" title="Download a REAPER project set up from this hand">Open in REAPER</button>
+ </div>
+ <p class="keys note">Keys: <kbd>D</kbd> deal · <kbd>S</kbd> scale · <kbd>M</kbd> motif · <kbd>H</kbd> harmony · <kbd>C</kbd> click · <kbd>Esc</kbd> stop</p>
+ <div class="chips" id="chips" aria-label="Suits to deal"></div>
+ <div class="hand" id="hand" aria-live="polite" tabindex="-1"></div>
+ <div class="handnav" id="handnav"><button class="btn ghost sm" id="prevCard" aria-label="Previous card">←</button><span id="cardPos" class="note" aria-live="polite"></span><button class="btn ghost sm" id="nextCard" aria-label="Next card">→</button></div>
+</div>
+</header>
+
+<section class="band matband" aria-labelledby="matH"><div class="wrap">
+ <div class="mhead"><h2 id="matH">The material</h2>
+  <p class="note">What this hand hands you before you write a note: a pitch world and a motif, a pulse to play against, and a map of the piece in bars. Listen here, then take it into your DAW.</p>
+  <button class="btn ghost sm" id="midiBtn" title="A MIDI file with the scale, motif, harmony and pulse on separate tracks">Download MIDI</button></div>
+ <div id="mat"></div>
+</div></section>
+
+<section class="band lower"><div class="wrap cols">
+ <div>
+  <h2>This week's brief</h2>
+  <pre id="brief"></pre>
+  <div class="row"><button class="btn" id="copyBtn">Copy brief</button><button class="btn ghost" id="saveBtn">Save to history</button><span id="msg" class="note" style="margin:0"></span></div>
+  <label class="f nl" for="notes">Working notes for this week
+  <textarea id="notes" class="notes" placeholder="What you tried, what you broke, which rule you bent, a link to the finished piece…"></textarea></label>
+  <details class="hist"><summary><h2 style="margin:0">History</h2></summary><div id="hist"></div></details>
+ </div>
+ <div>
+  <details open><summary><h2 style="margin:0">The vault</h2></summary>
+   <p class="note" style="margin:0 0 8px">Your unfinished tracks and ideas, one per line: <em>Title | link | note</em>. The link and note are optional. Tracks you haven't seen lately come up first.</p>
+   <textarea id="vault" placeholder="Night bus sketch | https://example.com/track | nice chords, no ending&#10;Kaiju waltz | | strings only, 1 minute"></textarea>
+   <div id="vcount" class="note"></div>
+   <div id="done"></div>
+  </details>
+  <details><summary><h2 style="margin:0">My cards</h2></summary>
+   <p class="note" style="margin:0 0 8px">Your own prompts, one per line, as <em>Title | detail</em>. They become a suit you can deal.</p>
+   <textarea id="house" placeholder="Kaiju fight | Two themes battle; the loser's theme returns at the end, changed.&#10;No laptop | Everything recorded live in one room."></textarea>
+  </details>
+  <details id="backup"><summary><h2 style="margin:0">Backup</h2></summary>
+   <p class="note" style="margin:0 0 10px">Your vault, your cards, history, notes and REAPER setup are stored only in this browser. Save a backup file now and then. Use it to move everything to another phone or browser, or to recover if the browser clears its data.</p>
+   <div class="row"><button class="btn ghost sm" id="bkSave">Save backup</button><label class="btn ghost sm" style="display:inline-flex;align-items:center">Restore from file<input type="file" id="bkFile" accept=".json,application/json" style="display:none"></label></div>
+   <p id="bkStatus" class="note"></p>
+   <div id="bkConfirm" class="row" hidden style="margin-top:10px"><p class="note" id="bkMsg" style="margin:0;color:var(--ink);flex:1 1 100%"></p><button class="btn sm" id="bkYes">Replace my data</button><button class="btn ghost sm" id="bkNo">Cancel</button></div>
+  </details>
+  <details id="rppSetup"><summary><h2 style="margin:0">REAPER setup</h2></summary>
+   <p class="note" style="margin:0 0 8px">Give every track in the downloaded project your instrument (for example Kontakt 8). One-time setup:</p>
+   <ol class="note" style="margin:0 0 12px;padding-left:20px">
+    <li>In REAPER, insert a new track and add <em>Kontakt 8 (Native Instruments) (64 out)</em> to it. Leave Kontakt empty, or load whatever you want every track to start with.</li>
+    <li>Right-click the track and choose <em>Save tracks as track template…</em>, and call it something like "Kontakt 8".</li>
+    <li>Choose that <em>.RTrackTemplate</em> file below. It is in REAPER's <em>TrackTemplates</em> folder (Options → Show REAPER resource path).</li>
+   </ol>
+   <div class="row"><label class="btn ghost sm" style="display:inline-flex;align-items:center">Choose track template<input type="file" id="fxFile" accept=".RTrackTemplate,.rtracktemplate,.rpp,.txt" style="display:none"></label><button class="btn ghost sm" id="fxClear">Clear</button></div>
+   <p id="fxStatus" class="note"></p>
+   <label class="note" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="fxAudio"> Put it on audio-recording tracks too (voice, field recordings, vault)</label>
+  </details>
+ </div>
+</div></section>
+
+<script>
+{
+const SV={
+ form:'<rect x="3" y="3" width="14" height="14" rx="1.5" fill="currentColor"/>',
+ pitch:'<circle cx="10" cy="10" r="7.5" fill="currentColor"/>',
+ time:'<path d="M10 2.5 18 17H2z" fill="currentColor"/>',
+ colour:'<path d="M10 1.5 18.5 10 10 18.5 1.5 10z" fill="currentColor"/>',
+ method:'<path d="M6 3h8l4 7-4 7H6l-4-7z" fill="currentColor"/>',
+ source:'<path d="M10 1.8l2.5 5.3 5.8.7-4.3 4 1.2 5.8L10 14.7 4.8 17.6 6 11.8 1.7 7.8l5.8-.7z" fill="currentColor"/>',
+ twist:'<path d="M10 2.5a7.5 7.5 0 1 1-7.5 7.5h4a3.5 3.5 0 1 0 3.5-3.5z" fill="currentColor"/>',
+ banned:'<circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M5 15 15 5" stroke="currentColor" stroke-width="2.6"/>',
+ vault:'<circle cx="10" cy="10" r="8" fill="currentColor"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/><circle cx="10" cy="10" r="1.6" fill="#fff"/>',
+ house:'<path d="M2.5 9.5 10 2.5l7.5 7v8h-15z" fill="currentColor"/>'};
+const SUITS=[
+ ['form','Form','#1f4a78'],['pitch','Pitch','#a3161d'],['time','Time','#2c5a3b'],['colour','Colour','#6a2c5c'],
+ ['method','Method','#6b5419'],['source','Source','#8a3324'],['twist','Twist','#3a3a6e'],['banned','Banned','#141112'],['house','My cards','#7a5410'],['vault','Vault','#9a6a12']];
+const C={
+form:[[1,'Palindrome|The second half is the first half backwards, section by section.'],[1,'Theme and {n} variations|State a tune plainly, then vary it {n} times. Each variation changes one thing only.'],[1,'Exactly {len}|Not a second over. Plan the structure around the clock.'],[1,'Rondo|A B A C A. The A must sound different every time it returns.'],[2,'Arch|A B C B A. The centre is the loudest, strangest or quietest moment.'],[1,'No repeats|Through-composed. Nothing comes back exactly.'],[2,'Golden section|The climax lands at 61.8% of the total length.'],[2,'Start at the end|Begin with what would normally be the finale and work back to an opening.'],[1,'Two halves|Part one and part two share no material except a single note.'],[2,'Endless loop|The last bar leads seamlessly into the first. Nobody should be able to tell where it starts.'],[1,'One long crescendo|From almost nothing to everything. No dips.'],[2,'Interrupted|The piece is cut off {n2} times by something completely unrelated.'],[2,'Sections in ratio {ratio}|Section lengths follow that proportion exactly.'],[1,'Verse, no chorus|Song-like, but the payoff never comes.'],[3,'Mosaic|Write {n} fragments under ten seconds each and butt them together with no transitions.'],[2,'Canon|Everything grows from one line imitating itself.'],[1,'Postcard|Under 45 seconds, but complete.'],[3,'Two pieces at once|Write two short pieces, then play them simultaneously. Fix only what is unbearable.'],[2,'No edges|No proper beginning or ending. The listener drops into the middle and is pulled out.'],[2,'Call and response|Every phrase is answered. Decide who is asking.'],[3,'Accumulation|Each section adds one layer. Nothing is ever taken away.'],[3,'Subtraction|Start with everything and remove one element per section until silence.'],[2,'Hidden climax|The most important moment is the quietest one.'],[2,'Three movements|Fast, slow, fast. Each movement gets its own title.']],
+pitch:[[1,'Only {n} notes|Choose {n} pitches and use nothing else. Octave doublings allowed.'],[1,'Use these notes|{notes}, and only these.'],[1,'{key} {mode}|The whole piece lives in this mode.'],[2,'One chord: {chord}|The same chord the whole way through. Change voicing, register and rhythm instead.'],[2,'Interval obsession|Melodies built mostly from the {interval}.'],[1,'Drone|One pitch sustains from the first bar to the last.'],[2,'Up a semitone|Modulate once, up a half step, and earn it.'],[2,'Borrowed chord|Every progression includes one chord from the parallel key.'],[3,'Twelve-tone, kindly|Use a tone row, but make it sound singable.'],[2,'Sing it first|Hum or whistle the melody into your phone before touching an instrument.'],[2,'No major or minor triads|Find another way to make harmony.'],[2,'Pedal point|The bass refuses to move while the harmony changes above it.'],[2,'Parallel motion only|All voices move in the same direction at the same time.'],[3,'Contrary motion only|Outer voices always move in opposite directions.'],[2,'Spell "{word}"|Turn the word into notes: A to G as written, then wrap round (H is A, I is B, and so on). That is your motif.'],[3,'Quarter-tone flat|One chosen note is bent a quarter-tone flat every time it appears.'],[2,'The bass is the tune|The melody lives in the lowest part.'],[1,'Pentatonic only|Five notes, any pentatonic mode.'],[2,'Progression from {num}|Each digit is a scale degree. 0 is a rest; 8 and 9 wrap round.'],[3,'Two keys at once|One layer in {key}, another a tritone away.'],[2,'Range of a fifth|The melody never spans more than a perfect fifth.'],[2,'Avoid the tonic|Never land on the home note until the final bar.'],[1,'Always falling|Every phrase descends. Nothing climbs.']],
+time:[[1,'{bpm} BPM|Strict. No tempo changes.'],[2,'In {meter}|The whole piece, or at least its main groove.'],[1,'No pulse|Free time. No grid, no click.'],[2,'Accelerando|From {bpm} BPM to twice as fast by the end, gradually.'],[2,'Metric modulation|Change tempo once, by making a subdivision the new beat.'],[2,'Polyrhythm {pr}|Two layers locked in {pr} against each other.'],[1,'Half-time switch|Halfway through, it feels twice as slow without the tempo changing.'],[2,'Changing meter|Bars alternate between {meter} and a meter of your choice.'],[3,'Phasing|Two identical loops, one slightly faster, drifting apart and back.'],[1,'Off the beat|Nothing lands on beat one except the final note.'],[2,'Rhythm from speech|A sentence someone said to you this week. Its rhythm becomes the main motif.'],[2,'Silent bar|One full bar of silence every {n} bars.'],[1,'Very slow|Under 50 BPM, and it has to hold attention.'],[1,'Very fast|Over 170 BPM, and it has to stay clear.'],[3,'Additive rhythm|Groups of 2 and 3 only, such as 3+3+2+3+2+2.'],[2,'Rubato|Write it, then perform it so every hesitation means something.'],[2,'Swing it|Whatever style it ends up in, it swings.'],[3,'Tempo canon|The same line at two tempos simultaneously.'],[2,'Ostinato|One short rhythmic cell repeats under the entire piece.'],[2,'Durations from {num}|Each digit is a note length in semiquavers. 0 is a rest.'],[1,'Not a waltz|In 3, but it must not sound like a waltz.']],
+colour:[[1,'Solo {inst}|One instrument only.'],[1,'Duet|{inst} and {inst2}.'],[2,'One sound source|Every sound comes from a {object}. Record it, then process it freely.'],[1,'Phone only|Record and produce the whole thing on a phone.'],[2,'Front door|Record ten seconds outside your front door. That is the bed for the piece.'],[1,'No percussion|The rhythm has to come from something else.'],[2,'Only percussion|Untuned sounds only.'],[2,'Extended technique|Play an instrument the wrong way: bow a cymbal, play inside the piano, tap the body.'],[1,'Wrong register|Every instrument plays at the extreme of its range.'],[2,'Voice, no words|Voice as an instrument. No lyrics, no vowels that spell anything.'],[1,'Lo-fi|One mic, one take per part, no edits.'],[2,'One room: {place}|Choose a reverb that sounds like this place. Everything lives there.'],[2,'Mono|The mix is mono. Make it sound big anyway.'],[3,'Reverse|Write it, then reverse every part. Edit until it works backwards.'],[1,'Three tracks|Maximum three parts.'],[2,'Muted|Everything damped, muted or con sordino.'],[2,'Toy box|A toy, a cheap keyboard or a free plugin plays the lead.'],[3,'Resample yourself|Four seconds from last week\'s piece is your only source material.'],[2,'Recorded in the {era}|Make it sound like it was.'],[1,'No synths|Acoustic or sampled acoustic instruments only.'],[2,'One synth, init patch|A single synth, built from its default patch.'],[3,'Hocket|Each instrument may play only one pitch. The melody happens between them.'],[1,'String quartet|Two violins, viola, cello.']],
+method:[[1,'Two-hour limit|From blank page to done in two hours. Stop when the timer stops.'],[1,'First take wins|No re-recording anything.'],[2,'Away from the instrument|Sketch the whole piece on paper first.'],[2,'Dice decisions|When stuck between options, number them and roll.'],[1,'Ending first|Write the last 20 seconds before anything else.'],[2,'Fresh hand midweek|Halfway through, deal a new hand and obey it for the rest of the piece.'],[2,'Delete the best bit|When it is nearly done, remove your favourite moment and make the rest work without it.'],[1,'No undo|Treat your DAW like tape.'],[2,'Write for someone|Compose with one person in mind and dedicate it to them.'],[2,'Imitate, then betray|Start in the style of {genre}. By the end, leave it completely.'],[2,'Graphic score|Draw it before you write it, and keep the drawing with the piece.'],[3,'Exquisite corpse, alone|Write a 20-second section each day, hearing only the last two seconds of yesterday\'s.'],[1,'Improvise, then transcribe|Improvise for five minutes, keep the best 30 seconds and build from there.'],[2,'Score a scene|Write to picture: a film scene with the sound off, or a minute of video you shoot.'],[2,'{n} sketches|Write {n} one-minute sketches, then finish the strongest.'],[3,'Blind arrangement|Write the melody, then arrange it without listening back until the end.'],[1,'Leave the loop|Build a four-bar loop you love. The piece is about getting away from it.'],[2,'Steal a structure|Take the section timings of a song you love and fill them with new material.'],[2,'Wrong genre|Arrange a folk tune or nursery rhyme as {genre}.'],[3,'Daily constraint|Add one new rule each day of the week. The finished piece obeys all of them.'],[2,'One sentence|Write a one-sentence description before a single note, and stick to it.']],
+source:[[1,'Title: "{word}"|Write music that earns this title.'],[1,'{place} at 3am|Score the place, at that hour.'],[2,'The colour {colour}|The piece is that colour.'],[2,'A recipe|The structure follows a recipe: prep, heat, rest, serve.'],[2,'Today\'s weather|The actual weather where you are, as music.'],[1,'A letter|Music as a letter to someone you have lost touch with.'],[2,'An object: {object}|Its shape, its sound, its history.'],[2,'Last photo|The most recent photo on your phone. Score it.'],[2,'A regular journey|A trip you make often. Its length in minutes divided by {n2} is the piece\'s length.'],[3,'Nature\'s rule|Fibonacci, a heartbeat, tides. Let a natural pattern decide something structural.'],[1,'Earliest sound|The first sound you can remember hearing.'],[2,'Map contour|Trace a route on a map. Its elevation is your melodic contour.'],[2,'"{word}" meets "{word2}"|Two titles, one piece.'],[3,'Data piece|Turn a dataset into music: rainfall, step count, bus times.'],[1,'Mood: {mood}|Hold both at once.'],[2,'A character|A theme for someone who does not exist. Give them a name.'],[2,'Overheard|A phrase you overhear this week becomes the title and the rhythm.'],[1,'The end of {season}|The last days of the season.'],[2,'The year {year}|Music that could have been written then, or a reaction against it.'],[3,'Shape, not words|Write four lines of verse, then set their shape and pacing, not their words.'],[2,'Week {week}|A portrait of where you are with music right now.']],
+twist:[[1,'Make it smaller|Whatever you were going to do, halve it.'],[1,'Who is it for?|Picture one listener and change one thing for them.'],[2,'The mistake is the motif|Find your best accident and repeat it on purpose.'],[1,'Too much|Overdo one element until it becomes the point.'],[2,'Hand it over|Give the main line to your least-used instrument.'],[1,'Add one, lose one|Every time you add something, remove something.'],[2,'Opposite ending|Whatever ending you write, try the opposite and keep the better one.'],[2,'Brighter|One moment is unexpectedly joyful.'],[2,'Darker|One moment is unexpectedly unsettling.'],[1,'A joke|Somewhere there is a musical joke.'],[2,'Fourth time|Set up an expectation three times. Break it the fourth.'],[3,'Unfinished|Stop before it is finished, and make that feel deliberate.'],[2,'Your own cover|Pretend this is a cover of your piece by a band you dislike.'],[1,'Simplify|Simplify the busiest part, then simplify it again.'],[3,'Make it worse|Degrade one element on purpose and see if the piece improves.'],[2,'Week one you|What would you have written in week one? Write its opposite.']],
+banned:[[1,'No reverb|Dry, all the way through.'],[1,'No piano|Not even as a sketch pad.'],[1,'No 4/4|Any other meter.'],[2,'No chords|Harmony can only be implied.'],[2,'No repeated bars|Every bar differs, even slightly.'],[1,'No fade-out|End on purpose.'],[2,'Nothing longer than a crotchet|No note lasts more than one beat.'],[2,'One dynamic|A single volume throughout.'],[1,'Not your instrument|Your main instrument is off limits.'],[2,'No root position|Every chord is inverted.'],[1,'No drums|No kit, no drum machine.'],[2,'No copy and paste|Every repeat is played or written again.'],[3,'No dominant|The V chord never appears.'],[2,'Below middle C|No melody note above middle C.'],[1,'No minor|Avoid minor tonality.'],[2,'No intro|Bar one is the main idea.'],[3,'No home|Never resolve to the tonic chord.']]};
+const NOTES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const L={
+ mode:['Dorian','Phrygian','Lydian','Mixolydian','Aeolian','Locrian','harmonic minor','melodic minor','whole-tone','octatonic','Hungarian minor','Phrygian dominant','Lydian dominant','in-sen'],
+ meter:['5/8','7/8','5/4','11/8','13/16','9/8 as 2+2+2+3','7/4','6/8','3/4','15/16'],
+ pr:['3:2','4:3','5:4','5:3','7:4','3:4'],
+ len:['60 seconds','90 seconds','2:00','2:30','3:00','3:33','4:00','5:00'],
+ ratio:['1:2:3','3:2:1','1:1:2','2:3:5','1:2:1','5:3:2:1'],
+ interval:['minor second','major second','minor third','perfect fourth','tritone','minor sixth','major seventh','octave','perfect fifth'],
+ chord:['maj7♯11','sus2','m(maj7)','7♭9','m11','add9','6/9','dim7','aug','quartal stack'],
+ inst:['cello','clarinet','acoustic guitar','piano','voice','glockenspiel','bass guitar','violin','flute','trumpet','organ','harp','marimba','accordion','ukulele','Rhodes'],
+ object:['kitchen pan','glass of water','bunch of keys','cardboard box','radiator','zip','book','wine bottle','door','ruler'],
+ word:['lighthouse','rust','tide','paper moon','undertow','late bus','salt','orchard','static','harbour','ember','glasshouse','north','fugitive','lantern','tenement','gull','threshold','velvet','fog','compass','second-hand','afterglow','ferry'],
+ place:['an empty swimming pool','a cathedral','a multi-storey car park','a stairwell','a forest','an underground station','a lighthouse','a launderette','an ice rink','a greenhouse'],
+ era:['1920s','1950s','1960s','1970s','1980s','1990s','2000s'],
+ genre:['baroque','bossa nova','drum and bass','sea shanty','minimalism','surf rock','gamelan','film noir jazz','8-bit chiptune','Celtic reel','tango','dub','barbershop','krautrock','city pop'],
+ colour:['ultramarine','ochre','bottle green','rust orange','pale lilac','charcoal','signal red','teal'],
+ mood:['unsettled but tender','triumphant but tired','calm but suspicious','nostalgic but hopeful','playful but lonely','grand but fragile'],
+ season:['winter','spring','summer','autumn']};
+const SEASONS=L.season;
+
+const V=[
+ ['Finish it','Take it to the end this week. The other cards apply to whatever is still missing.'],
+ ['Steal the opening','Its first eight bars become this week\'s opening. Everything after is new.'],
+ ['Keep the second half','Throw away the first half and write a new one that leads into what is left.'],
+ ['Rearrange it','Same notes, completely new instrumentation. Let the Colour card decide if you dealt one.'],
+ ['Sample it','Take four seconds from it and build this week\'s piece from that alone.'],
+ ['Reharmonise','Keep the melody, throw away every chord, start the harmony again.'],
+ ['Half or double','Use its material at half speed or double speed. Pick whichever scares you more.'],
+ ['Write its answer','A companion piece that replies to it. Same length, opposite mood.'],
+ ['Mash it up','Combine it with "{track2}". Find the one key and tempo both can live in.'],
+ ['Strip it back','Mute everything except two parts, then rebuild from those.'],
+ ['From memory','Listen to it once, close the project, and write down what you remember. That is the piece.'],
+ ['Reverse the structure','Play its sections in reverse order and make that work.'],
+ ['Change genre','Rework it as {genre}.'],
+ ['The best ten seconds','Find its best ten seconds. The new piece grows only from them.'],
+ ['Two-hour rescue','Open it, set a two-hour timer, and finish whatever exists when it rings.'],
+ ['Retitle it','Give it a new title, "{word}", and rewrite it until it fits.']];
+const SOURCES=[]; // your tracks come back when you restore a backup
+let state={imported:[],week:35,level:2,vfreq:1,suits:['form','pitch','time','colour'],locked:{},hand:{},house:'',vault:'',done:[],recent:[],notes:{}};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const saved=ls.get('solo-state');if(saved)Object.assign(state,saved,{hand:saved.hand||{},locked:saved.locked||{},notes:saved.notes||{}});
+if(state.seeded&&!state.imported.includes('one-every-week'))state.imported.push('one-every-week');
+{const have=new Set([...state.vault.split('\n'),...state.done.map(d=>d.line)].map(x=>x.split('|')[0].trim()).filter(Boolean));
+ for(const src of SOURCES){if(state.imported.includes(src.id))continue;
+  const add=src.lines.split('\n').filter(l=>!have.has(l.split('|')[0].trim()));
+  if(add.length)state.vault=(state.vault.trim()?state.vault.trim()+'\n':'')+add.join('\n');
+  state.imported.push(src.id)}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r=Math.random;
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const int=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const G={n:r=>int(r,3,7),n2:r=>int(r,2,4),bpm:r=>int(r,9,36)*5,key:r=>pick(r,NOTES),num:r=>String(int(r,1000,9999)),year:r=>int(r,16,20)*100+int(r,0,99),week:()=>state.week,
+ notes:r=>{const a=NOTES.slice(),o=[],k=int(r,3,5);while(o.length<k)o.push(a.splice(Math.floor(r()*a.length),1)[0]);return o.join(' ')},
+ chord:r=>pick(r,NOTES)+' '+pick(r,L.chord)};
+for(const k in L)if(!G[k])G[k]=r=>pick(r,L[k]);
+G.inst2=G.inst;G.word2=G.word;
+function fill(t,cache){return t.replace(/\{(\w+)\}/g,(m,k)=>{if(!(k in cache)){if(!G[k])return m;let v=G[k](r);const b=k.replace(/2$/,'');if(b!==k){let i=0;while(v===cache[b]&&i++<10)v=G[k](r)}cache[k]=v}return cache[k]})}
+function deck(s){if(s==='house')return state.house.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>[1,x]);return C[s]}
+function tracks(){return state.vault.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>{const p=line.split('|').map(y=>y.trim());const t=p[0];let u='',n='';for(const x of p.slice(1)){if(!x)continue;if(/^https?:\/\/\S+$/i.test(x)&&!u)u=x;else n=n?n+' · '+x:x}return{t,u,n,line}}).filter(x=>x.t)}
+function draw(s){
+ if(s==='vault')return drawVault();
+ const pool=deck(s).filter(c=>c[0]<=state.level);if(!pool.length)return null;
+ const c=pick(r,pool),cache={},parts=c[1].split('|');
+ const o={s,lv:c[0],raw:parts[0].trim(),v:cache,t:fill(parts[0].trim(),cache),d:fill((parts[1]||'').trim(),cache)};
+ if(s!=='house')o.m=mat(o);return o}
+function drawVault(){const ts=tracks();if(!ts.length)return null;
+ let pool=ts.filter(x=>!state.recent.includes(x.t));if(!pool.length)pool=ts;
+ const tr=pick(r,pool);state.recent=[tr.t,...state.recent.filter(x=>x!==tr.t)].slice(0,Math.max(0,Math.min(ts.length-1,Math.ceil(ts.length*.6))));
+ const others=ts.filter(x=>x.t!==tr.t);const acts=others.length?V:V.filter(a=>!a[1].includes('{track2}'));
+ const a=pick(r,acts);const cache={track2:others.length?pick(r,others).t:''};
+ return{s:'vault',lv:0,t:tr.t,a:a[0],d:fill(a[1],cache),u:tr.u,n:tr.n}}
+const SN=Object.fromEntries(SUITS.map(x=>[x[0],x]));
+const ico=s=>`<svg viewBox="0 0 20 20" aria-hidden="true">${SV[s]}</svg>`;
+function activeSuits(){const a=SUITS.map(x=>x[0]).filter(s=>s!=='vault'&&state.suits.includes(s)&&(s!=='house'||deck('house').length));if(state.hand.vault)a.push('vault');return a}
+const VP=[0,.25,.5,1];
+function deal(){const anim=[];stopAll();
+ for(const s of activeSuits()){if(s==='vault'||(state.locked[s]&&state.hand[s]))continue;state.hand[s]=draw(s);anim.push(s)}
+ if(!(state.locked.vault&&state.hand.vault)){if(tracks().length&&r()<VP[state.vfreq]){state.hand.vault=drawVault();anim.push('vault')}else delete state.hand.vault}
+ settle(anim);render(anim)}
+
+/* ---------- Clashes: cards that cancel each other out get quietly redrawn ---------- */
+const T_=(c,s,x)=>!!c&&c.s===s&&(typeof x==='string'?c.raw===x:x.test(c.raw));
+const CLASH=[
+ [c=>T_(c,'banned','No piano'),c=>c.s==='colour'&&/piano/i.test(c.t)],
+ [c=>T_(c,'banned','No reverb'),c=>T_(c,'colour','One room: {place}')],
+ [c=>T_(c,'banned','No chords'),c=>T_(c,'pitch',/^(One chord|Borrowed chord|Progression from|No major or minor triads|Pedal point)/)],
+ [c=>T_(c,'banned','No minor'),c=>c.s==='pitch'&&/minor|Dorian|Phrygian|Aeolian|Locrian|m11|m\(maj7\)|in-sen/.test(c.t)],
+ [c=>T_(c,'banned','One dynamic'),c=>T_(c,'form',/^(One long crescendo|Hidden climax)$/)],
+ [c=>T_(c,'banned','No repeated bars'),c=>T_(c,'time','Ostinato')||T_(c,'form','Endless loop')||T_(c,'method','Leave the loop')],
+ [c=>T_(c,'banned','Nothing longer than a crotchet'),c=>T_(c,'pitch',/^(Drone|Pedal point)$/)||T_(c,'time','Very slow')],
+ [c=>T_(c,'banned',/^(No dominant|No home)$/),c=>T_(c,'pitch',/^(One chord|Drone)/)],
+ [c=>T_(c,'banned','No drums'),c=>T_(c,'colour',/^(Only percussion|No percussion)$/)],
+ [c=>T_(c,'banned','No fade-out'),c=>T_(c,'form','No edges')],
+ [c=>T_(c,'banned','Below middle C'),c=>T_(c,'colour','Wrong register')],
+ [c=>T_(c,'banned','No intro'),c=>T_(c,'form','Start at the end')],
+ [c=>T_(c,'colour','Only percussion'),c=>c.s==='pitch'],
+ [c=>T_(c,'colour',/^Solo /),c=>T_(c,'twist','Hand it over')],
+ [c=>T_(c,'form',/^(Exactly \{len\}|Postcard)$/),c=>T_(c,'source','A regular journey')],
+ [c=>T_(c,'time','No pulse'),c=>T_(c,'banned','No 4/4')]];
+function clashPairs(){const ss=activeSuits().filter(s=>state.hand[s]),out=[];
+ for(const a of ss)for(const b of ss)if(a!==b)for(const [f,g] of CLASH)if(f(state.hand[a])&&g(state.hand[b]))out.push([a,b]);return out}
+function settle(prefer){for(let i=0;i<40;i++){const cp=clashPairs();if(!cp.length)return;
+ const [a,b]=cp[0],can=[b,a].filter(s=>s!=='vault'&&s!=='house'&&!state.locked[s]);
+ const s=can.find(x=>prefer.includes(x))||can[0];if(!s)return;state.hand[s]=draw(s);if(!prefer.includes(s))prefer.push(s)}}
+
+/* ---------- Music theory: turn cards into notes ---------- */
+const MODES={'major':[0,2,4,5,7,9,11],'Dorian':[0,2,3,5,7,9,10],'Phrygian':[0,1,3,5,7,8,10],'Lydian':[0,2,4,6,7,9,11],'Mixolydian':[0,2,4,5,7,9,10],'Aeolian':[0,2,3,5,7,8,10],'Locrian':[0,1,3,5,6,8,10],'harmonic minor':[0,2,3,5,7,8,11],'melodic minor':[0,2,3,5,7,9,11],'whole-tone':[0,2,4,6,8,10],'octatonic':[0,2,3,5,6,8,9,11],'Hungarian minor':[0,2,3,6,7,8,11],'Phrygian dominant':[0,1,4,5,7,8,10],'Lydian dominant':[0,2,4,6,7,9,10],'in-sen':[0,1,5,7,10],'major pentatonic':[0,2,4,7,9],'minor pentatonic':[0,3,5,7,10]};
+const CHORDS={'maj7♯11':[0,4,7,11,18],'sus2':[0,2,7],'m(maj7)':[0,3,7,11],'7♭9':[0,4,7,10,13],'m11':[0,3,7,10,14,17],'add9':[0,4,7,14],'6/9':[0,4,7,9,14],'dim7':[0,3,6,9],'aug':[0,4,8],'quartal stack':[0,5,10,15]};
+const INTV={'minor second':1,'major second':2,'minor third':3,'perfect fourth':5,'tritone':6,'minor sixth':8,'major seventh':11,'octave':12,'perfect fifth':7};
+const LETTER={A:9,B:11,C:0,D:2,E:4,F:5,G:7};
+const PC=n=>NOTES.indexOf(n);
+const nn=pc=>NOTES[((pc%12)+12)%12];
+const near=(pc,ref)=>{let m=ref-(((ref-pc)%12)+12)%12;if(ref-m>6)m+=12;return m};
+const shuffle=(a,rr)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rr()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sc=(root,mode)=>MODES[mode].map(i=>(root+i)%12);
+function ladder(set,lo=52,hi=82){const o=[];for(let m=lo;m<=hi;m++)if(set.includes(m%12))o.push(m);return o}
+function walk(set,root,o={}){const L=ladder(set,o.lo,o.hi),len=o.len||8;if(!L.length)return[];
+ let i=L.indexOf(near(root,62));if(i<0)i=L.findIndex(m=>m%12===root);if(i<0)i=L.length>>1;const out=[];
+ for(let k=0;k<len;k++){
+  if(k===len-1){const j=L.indexOf(near(root,L[i]));if(j>=0)i=j;else{const j2=L.findIndex(m=>m%12===root);if(j2>=0)i=j2}}
+  else{if(k>0){const st=o.fall?(k%4===0?int(r,3,5):-int(r,1,2)):pick(r,[-2,-1,-1,1,1,2,3,-3]);i=Math.max(0,Math.min(L.length-1,i+st))}
+   if(o.avoid&&L[i]%12===root)i=i+1<L.length?i+1:i-1}
+  out.push(L[i])}
+ return out}
+function triad(scale,d,base){const a=scale[d%7],b=scale[(d+2)%7],c=scale[(d+4)%7],m0=near(a,base),m1=m0+((b-a+12)%12),m2=m0+((c-a+12)%12);
+ const t=(b-a+12)%12,f=(c-a+12)%12,q=t===4&&f===7?'':t===3&&f===7?'m':t===3&&f===6?'°':t===4&&f===8?'+':'';
+ let ro=['I','II','III','IV','V','VI','VII'][d%7];if(t===3)ro=ro.toLowerCase();return{pc:a,q,roman:ro+(q==='°'?'°':q==='+'?'+':''),notes:[m0-12,m0,m1,m2]}}
+/* Spell notes for the key: seven-note sets get one letter per degree; others lean sharp or flat */
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],FL=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'],NAT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function speller(P){const root=P.root,rn=P.rn||nn(root),set=[...new Set(P.set)];
+ const flat=/♭/.test(rn)||root===5||([0,2,7].includes(root)&&set.includes((root+3)%12)&&!set.includes((root+4)%12));
+ const base=pc=>(flat?FL:SH)[((pc%12)+12)%12],map={};
+ if(set.length===7&&!P.order){const L0='CDEFGAB'.indexOf(rn[0]);let ok=true;
+  set.slice().sort((a,b)=>relTo(a,root)-relTo(b,root)).forEach((pc,i)=>{const L='CDEFGAB'[(L0+i)%7],d=((pc-NAT[L])%12+18)%12-6;if(Math.abs(d)>1)ok=false;map[pc]=L+(d===1?'♯':d===-1?'♭':'')});
+  if(ok)return pc=>map[((pc%12)+12)%12]||base(pc)}
+ return pc=>pc===root?rn:base(pc)}
+function grp(me,rr){const x=/(\d+)\/(\d+)(?: as ([\d+]+))?/.exec(me||'');if(!x)return null;const n=+x[1],d=+x[2];
+ if(x[3])return x[3].split('+').map(Number);if(d===4)return Array(n).fill(1);if(n%3===0)return Array(n/3).fill(3);
+ const g=[];let left=n;while(left>0){if(left===4){g.push(2,2);break}if(left<=3){g.push(left);break}g.push(3);left-=3}
+ return rr?shuffle(g,rr):g}
+function cell(){const o=[];let t=0;while(t<8){const left=8-t;let d=Math.min(left,pick(r,[1,1,2,2,2,3,4]));o.push({d,rest:o.length>0&&r()<.18});t+=d}return o}
+function mat(c){const v=c.v||{},R=c.raw,K=()=>int(r,0,11);
+ if(c.s==='banned'&&R==='No 4/4'){const me=pick(r,['3/4','5/4','6/8','7/8']);return{meter:me,groups:grp(me,r)}}
+ if(c.s==='time'){const m={};switch(R){
+  case'In {meter}':case'Changing meter':m.groups=grp(v.meter,r);break;
+  case'Not a waltz':m.groups=[1,1,1];break;
+  case'Polyrhythm {pr}':m.poly=v.pr.split(':').map(Number);break;
+  case'Additive rhythm':{const g=[],target=int(r,7,13);let tot=0;while(tot<target){const left=target-tot;const x=left<=3?left:left===4?2:pick(r,[2,3]);g.push(x);tot+=x}m.groups=g;m.meter=[tot,8];break}
+  case'Durations from {num}':m.rhythm=String(v.num).split('').map(d=>d==='0'?{d:1,rest:true}:{d:+d});m.rsrc='the Durations card';break;
+  case'Ostinato':m.rhythm=cell();m.rsrc='the Ostinato card';break;
+  case'Silent bar':m.silent=v.n;break;
+  case'Swing it':m.swing=true;break}
+  return Object.keys(m).length?m:null}
+ if(c.s!=='pitch')return null;
+ let root,set,set2=null,label,line=null,chord=null,chords=null,note='',tag='',o={},rn=null;
+ switch(R){
+  case'{key} {mode}':root=PC(v.key);set=sc(root,v.mode);label=`${v.key} ${v.mode}`;rn=v.key;break;
+  case'Use these notes':set=v.notes.split(' ').map(PC);root=set[0];label='These notes only';break;
+  case'Only {n} notes':{root=K();const s=sc(root,pick(r,['major','Aeolian','Dorian','Mixolydian'])),rest=s.slice(1);set=[root];
+   while(set.length<v.n&&rest.length)set.push(rest.splice(Math.floor(r()*rest.length),1)[0]);label=`${v.n} notes`;tag='A suggestion: keep it or choose your own';break}
+  case'One chord: {chord}':{const sp=v.chord.indexOf(' ');root=PC(v.chord.slice(0,sp));const iv=CHORDS[v.chord.slice(sp+1)];
+   chord=iv.map(i=>48+root+i);set=[...new Set(iv.map(i=>(root+i)%12))];label=v.chord;
+   const up=iv.map(i=>near(root,55)+i);line=[...up,...up.slice(1,-1).reverse()].slice(0,8);break}
+  case'Interval obsession':{root=K();const k=INTV[v.interval];let m=near(root,62);line=[m];
+   for(let i=0;i<7;i++){if(r()<.72){const dir=m+k>80?-1:m-k<50?1:(r()<.5?1:-1);m+=dir*k}else m+=pick(r,[-2,-1,1,2]);line.push(m)}
+   set=[...new Set(line.map(x=>x%12))];label=`The ${v.interval}`;tag=`A motif built on it, starting from ${nn(root)}`;break}
+  case'Spell "{word}"':{const letters=v.word.toLowerCase().replace(/[^a-z]/g,'').split('');
+   const names=letters.map(ch=>'ABCDEFG'[(ch.charCodeAt(0)-97)%7]);let prev=62;line=names.map(n=>prev=near(LETTER[n],prev));
+   set=[...new Set(line.map(x=>x%12))];root=line[0]%12;label=`“${v.word}”`;note=letters.map((l,i)=>l.toUpperCase()+'→'+names[i]).join('  ');break}
+  case'Pentatonic only':{root=K();const md=pick(r,['major pentatonic','minor pentatonic']);set=sc(root,md);label=`{${root}} ${md}`;tag='One of many: any pentatonic is fair';break}
+  case'Progression from {num}':{root=K();const md=pick(r,['major','Aeolian']),s=sc(root,md);set=s;
+   chords=String(v.num).split('').map(ch=>{const d=+ch;return d===0?null:triad(s,(d-1)%7,55)});
+   label=`${v.num} in {${root}} ${md==='major'?'major':'minor'}`;tag='Key is a suggestion; the degrees are the rule';break}
+  case'Two keys at once':root=PC(v.key);set=sc(root,'major');set2=sc(root+6,'major');label=`${v.key} and ${nn(root+6)}`;
+   chord=[...triad(set,0,48).notes.slice(1),...triad(set2,0,60).notes.slice(1)];note=`Lower layer in ${v.key} major, upper layer in ${nn(root+6)} major.`;break;
+  case'Twelve-tone, kindly':{let cur=K();const row=[cur],left=[...Array(12).keys()].filter(x=>x!==cur);
+   while(left.length){const sorted=left.slice().sort((a,b)=>Math.min((a-cur+12)%12,(cur-a+12)%12)-Math.min((b-cur+12)%12,(cur-b+12)%12));
+    cur=sorted[Math.floor(r()*Math.min(3,sorted.length))];left.splice(left.indexOf(cur),1);row.push(cur)}
+   root=row[0];set=row;let prev=62;line=row.map(pc=>prev=near(pc,prev));label='A singable row';note='Shown in row order; the red note starts it.';o.order=true;break}
+  case'Drone':root=K();set=[root,(root+7)%12];chord=[36+root,43+root,48+root];label=`Drone on ${nn(root)}`;tag='Suggested pitch';break;
+  case'Pedal point':{root=K();const s=sc(root,'major');set=s;chords=[0,3,4,5,1,4,0].map(d=>{const t=triad(s,d,60);t.notes=[36+root,...t.notes.slice(1)];if(d)t.over=root;return t});label=`Pedal on {${root}}`;tag='Suggested key';break}
+  case'Quarter-tone flat':root=K();set=[root];label=`{${root}}, bent down`;note=`Every {${root}} sits 50 cents flat.`;tag='Suggested note';break;
+  case'Range of a fifth':{root=K();set=sc(root,'major').slice(0,5);const b=near(root,60);o={lo:b,hi:b+7,len:10};label=`{${root}} to {${(root+7)%12}}`;tag='Suggested key';break}
+  case'Always falling':{root=K();const md=pick(r,['major','Aeolian','Dorian']);set=sc(root,md);o={fall:true,len:12};label=`{${root}} ${md}`;tag='Suggested key';break}
+  case'Avoid the tonic':{root=K();const md=pick(r,['major','Aeolian']);set=sc(root,md);o={avoid:true,len:10};label=`{${root}} ${md}`;tag='Home is saved for the last note';break}
+  default:return null}
+ if(!line)line=walk(set,root,o);
+ const out={k:'pitch',root,set,set2,label,line,chord,chords,note,tag,order:!!o.order,rn};const sp=speller(out);
+ out.label=out.label.replace(/\{(\d+)\}/g,(m,x)=>sp(+x));out.note=out.note.replace(/\{(\d+)\}/g,(m,x)=>sp(+x));return out}
+function chips(){const hv=deck('house').length;$('chips').innerHTML=SUITS.filter(x=>x[0]!=='vault'&&(x[0]!=='house'||hv)).map(([k,n,c])=>`<button class="chip" style="--sc:${c}" data-s="${k}" aria-pressed="${state.suits.includes(k)}">${ico(k)}${n}</button>`).join('')}
+function cardHTML(s,anim){const c=state.hand[s];const [k,n,col]=SN[s];
+ if(!c)return`<article class="card" style="--sc:${col}"><div class="top">${ico(s)}${n}</div><h3>Nothing at this intensity</h3><p>Raise the intensity to draw from this suit.</p></article>`;
+ const v=s==='vault';
+ const lv=v?'':`<span class="lv" title="Intensity ${c.lv}" aria-label="Intensity ${c.lv} of 3">${[1,2,3].map(i=>`<i class="${i<=c.lv?'on':''}"></i>`).join('')}</span>`;
+ const body=v?`<p class="act"><strong>${esc(c.a)}.</strong> ${esc(c.d)}</p>${c.n?`<p class="vnote">${esc(c.n)}</p>`:''}${c.u?`<a class="open" href="${esc(c.u)}" target="_blank" rel="noopener">Open on Samply</a>`:''}`:`<p>${esc(c.d)}</p>`;
+ const acts=v?`<button data-lock="${s}" aria-pressed="${!!state.locked[s]}">${state.locked[s]?'Locked':'Lock'}</button><button data-redraw="${s}">Another</button><button data-fin="1">Finished</button>`:`<button data-lock="${s}" aria-pressed="${!!state.locked[s]}">${state.locked[s]?'Locked':'Lock'}</button><button data-redraw="${s}">Redraw</button>`;
+ return`<article class="card${v?' vault':''}${state.locked[s]?' lock':''}${anim.includes(s)?' deal':''}" style="--sc:${col};animation-delay:${Math.max(0,anim.indexOf(s))*70}ms"><div class="top">${ico(s)}${v?'From the vault':n}${lv}</div><h3>${esc(c.t)}</h3>${body}<svg class="big" viewBox="0 0 20 20" aria-hidden="true">${SV[s]}</svg><div class="acts">${acts}</div></article>`}
+function render(anim=[]){
+ $('title').textContent=`Week ${state.week} brief`;
+ const ss=activeSuits();
+ $('hand').innerHTML=ss.length?ss.map(s=>cardHTML(s,anim)).join(''):`<div class="empty">Pick at least one suit above, then deal.</div>`;
+ $('brief').textContent=briefText();
+ document.querySelectorAll('#level button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==state.level));
+ document.querySelectorAll('#vfreq button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==state.vfreq));
+ const n=tracks().length;$('vcount').textContent=n?`${n} track${n>1?'s':''} in the vault.`:'The vault is empty. Add tracks to have them turn up in your deals.';
+ $('done').innerHTML=state.done.length?`<h3 class="dh">Finished from the vault</h3><ul class="dl">${state.done.map((d,i)=>`<li><span>${esc(d.line.split('|')[0])}</span><time>${esc(new Date(d.when).toLocaleDateString())}</time><button class="btn ghost sm" data-back="${i}">Put back</button></li>`).join('')}</ul>`:'';
+ renderMat();
+ ls.set('solo-state',{imported:state.imported,week:state.week,level:state.level,vfreq:state.vfreq,suits:state.suits,house:state.house,vault:state.vault,done:state.done,recent:state.recent,hand:state.hand,locked:state.locked,notes:state.notes});
+}
+function briefText(){const lv=['','Gentle','Firm','Fierce'][state.level];
+ const lines=activeSuits().filter(s=>state.hand[s]).map(s=>{const c=state.hand[s];if(s==='vault')return`VAULT: ${c.t} — ${c.a}. ${c.d}${c.n?' ('+c.n+')':''}${c.u?' '+c.u:''}`;return`${SN[s][1].toUpperCase()}: ${c.t}${c.d?' — '+c.d:''}`});
+ return lines.length?`Week ${state.week} (${lv})\n\n`+lines.join('\n'):'Deal a hand to build the brief.'}
+function flash(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(flash.t);flash.t=setTimeout(()=>el.classList.remove('on'),2800)}
+function hist(){const h=ls.get('solo-hist')||[];$('hist').innerHTML=h.length?'<ul>'+h.map((x,i)=>`<li><details><summary>${esc(x.title)} <time>${esc(new Date(x.when).toLocaleDateString())}</time></summary><pre>${esc(x.text)}</pre><div class="row">${x.hand?`<button class="btn ghost sm" data-restore="${i}">Bring this hand back</button>`:''}<button class="btn ghost sm" data-del="${i}">Remove</button></div></details></li>`).join('')+'</ul>':'<p class="note">Saved briefs appear here, in this browser only.</p>'}
+$('week').value=state.week;$('house').value=state.house||'';$('vault').value=state.vault||'';$('notes').value=state.notes[state.week]||'';
+$('week').addEventListener('change',e=>{state.week=Math.max(1,parseInt(e.target.value)||1);e.target.value=state.week;$('notes').value=state.notes[state.week]||'';render()});
+$('notes').addEventListener('input',e=>{const t=e.target.value;if(t.trim())state.notes[state.week]=t;else delete state.notes[state.week];render()});
+$('level').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.level=+b.dataset.v;deal()});
+$('vfreq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.vfreq=+b.dataset.v;if(state.vfreq===0&&!state.locked.vault)delete state.hand.vault;if(state.vfreq===3&&!state.hand.vault&&tracks().length){state.hand.vault=drawVault();render(['vault'])}else render()});
+$('dealBtn').addEventListener('click',deal);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const s=b.dataset.s;if(state.suits.includes(s)){state.suits=state.suits.filter(x=>x!==s);delete state.locked[s]}else{state.suits.push(s);state.hand[s]=draw(s);settle([s])}chips();render(state.suits.includes(s)?[s]:[])});
+$('hand').addEventListener('click',e=>{const l=e.target.closest('[data-lock]'),rd=e.target.closest('[data-redraw]'),f=e.target.closest('[data-fin]');
+ if(l){const s=l.dataset.lock;state.locked[s]=!state.locked[s];render()}
+ if(rd){const s=rd.dataset.redraw;state.hand[s]=draw(s);const an=[s];settle(an);render(an)}
+ if(f&&state.hand.vault){const t=state.hand.vault.t;const ts=tracks();const tr=ts.find(x=>x.t===t);if(tr){state.done.unshift({line:tr.line,when:Date.now()});state.vault=ts.filter(x=>x!==tr).map(x=>x.line).join('\n');$('vault').value=state.vault}
+  state.recent=state.recent.filter(x=>x!==t);delete state.hand.vault;delete state.locked.vault;render();flash('Moved to finished.')}});
+$('vault').addEventListener('input',e=>{state.vault=e.target.value;render()});
+$('done').addEventListener('click',e=>{const b=e.target.closest('[data-back]');if(!b)return;const d=state.done.splice(+b.dataset.back,1)[0];state.vault=(state.vault.trim()?state.vault.trim()+'\n':'')+d.line;$('vault').value=state.vault;render()});
+$('house').addEventListener('input',e=>{state.house=e.target.value;const had=state.suits.includes('house');chips();if(had)state.hand.house=draw('house');render()});
+$('copyBtn').addEventListener('click',()=>{const t=briefText();navigator.clipboard.writeText(t).then(()=>flash('Copied.'),()=>{const rg=document.createRange();rg.selectNodeContents($('brief'));const sel=getSelection();sel.removeAllRanges();sel.addRange(rg);flash('Selected — press Ctrl/Cmd+C.')})});
+$('saveBtn').addEventListener('click',()=>{const h=ls.get('solo-hist')||[],n=(state.notes[state.week]||'').trim();
+ h.unshift({when:Date.now(),title:`Week ${state.week}`,text:briefText()+(n?'\n\nNOTES\n'+n:''),week:state.week,level:state.level,hand:JSON.parse(JSON.stringify(state.hand))});ls.set('solo-hist',h.slice(0,80));hist();flash('Saved.')});
+$('hist').addEventListener('click',e=>{const h=ls.get('solo-hist')||[];const b=e.target.closest('[data-del]'),rs=e.target.closest('[data-restore]');
+ if(b){h.splice(+b.dataset.del,1);ls.set('solo-hist',h);hist()}
+ if(rs){const x=h[+rs.dataset.restore];if(!x||!x.hand)return;stopAll();state.hand=JSON.parse(JSON.stringify(x.hand));state.locked={};
+  state.suits=Object.keys(state.hand).filter(s=>s!=='vault'&&SN[s]);if(x.week){state.week=x.week;$('week').value=x.week;$('notes').value=state.notes[x.week]||''}if(x.level)state.level=x.level;
+  chips();render(Object.keys(state.hand));flash('Hand restored.');scrollTo({top:0,behavior:'smooth'})}});
+/* ---------- REAPER project export ---------- */
+const AUDIO=/voice|vocal|guitar|recording|\bmic\b|phone|percussion|sample|vault|raw|speech|improvisation|sketch|drums/i;
+const ENS=[[/piano trio/i,['Piano','Violin','Cello']],[/jazz trio/i,['Piano','Double bass','Drums']],[/string quartet/i,['Violin I','Violin II','Viola','Cello']],[/string trio/i,['Violin','Viola','Cello']],[/brass quintet/i,['Trumpet I','Trumpet II','Horn','Trombone','Tuba']],[/wind quintet/i,['Flute','Oboe','Clarinet','Horn','Bassoon']],[/power trio/i,['Guitar','Bass','Drums']],[/rock band/i,['Drums','Bass','Guitar','Keys','Vocal']],[/choir|satb/i,['Soprano','Alto','Tenor','Bass']]];
+const cap=s=>String(s).charAt(0).toUpperCase()+String(s).slice(1);
+const secs=s=>{let m=/^(\d+):(\d\d)$/.exec(s);if(m)return +m[1]*60+ +m[2];m=/(\d+)\s*seconds?/.exec(s);return m?+m[1]:null};
+function plan(){
+ const h=Object.fromEntries(activeSuits().filter(s=>state.hand[s]).map(s=>[s,state.hand[s]])),p={bpm:120,num:4,den:4,len:null,accel:false,tracks:[],marks:[],shape:null,golden:false,half:false};
+ const meter=m=>{const x=/^(\d+)\/(\d+)/.exec(m||'');if(x){p.num=+x[1];p.den=+x[2]}};
+ const add=(n,audio,bus)=>{if(!p.tracks.some(x=>x.n===cap(n)))p.tracks.push({n:cap(n),a:audio??AUDIO.test(n),bus:!!bus})};
+ const t=h.time;if(t&&t.raw){const v=t.v;switch(t.raw){
+  case'{bpm} BPM':p.bpm=v.bpm;break;
+  case'Accelerando':p.bpm=v.bpm;p.accel=true;break;
+  case'In {meter}':case'Changing meter':meter(v.meter);break;
+  case'Very slow':p.bpm=46;break;case'Very fast':p.bpm=176;break;
+  case'No pulse':p.free=true;break;
+  case'Not a waltz':meter('3/4');break;
+  case'Half-time switch':p.half=true;break;
+  case'Rhythm from speech':add('Speech recording',true);break}}
+ if(h.banned&&h.banned.raw==='No 4/4'&&p.num===4&&p.den===4){const bm=matOf('banned');meter(bm&&bm.meter||'7/8')}
+ const f=h.form;if(f&&f.raw){const v=f.v;switch(f.raw){
+  case'Exactly {len}':p.len=secs(v.len);break;
+  case'Postcard':p.len=45;break;
+  case'Rondo':p.shape=['A','B','A','C','A'].map(x=>[x,1]);break;
+  case'Arch':p.shape=['A','B','C','B','A'].map(x=>[x,1]);break;
+  case'Golden section':p.golden=true;break;
+  case'Hidden climax':p.golden=true;break;
+  case'Two halves':p.shape=[['Part one',1],['Part two',1]];break;
+  case'Three movements':p.shape=[['I. Fast',1],['II. Slow',1],['III. Fast',1]];break;
+  case'Sections in ratio {ratio}':p.shape=v.ratio.split(':').map((x,i)=>['Section '+String.fromCharCode(65+i),+x]);break;
+  case'Theme and {n} variations':p.shape=[['Theme',1],...Array.from({length:v.n},(_,i)=>['Variation '+(i+1),1])];break;
+  case'Accumulation':p.shape=[1,2,3,4,5].map(i=>['+ layer '+i,1]);break;
+  case'Subtraction':p.shape=[1,2,3,4,5].map(i=>['− element '+i,1]);break;
+  case'Call and response':p.shape=[['Call',1],['Response',1],['Call',1],['Response',1]];break}}
+ const c=h.colour;if(c&&c.raw){const v=c.v;switch(c.raw){
+  case'Solo {inst}':add(v.inst);break;
+  case'Duet':add(v.inst);add(v.inst2);break;
+  case'String quartet':['Violin I','Violin II','Viola','Cello'].forEach(x=>add(x,false));break;
+  case'One sound source':add(v.object+' – raw',true);add(v.object+' – processed',true);break;
+  case'Phone only':add('Phone recording',true);break;
+  case'Front door':add('Front door – field recording',true);break;
+  case'Only percussion':['Percussion 1','Percussion 2','Percussion 3'].forEach(x=>add(x,true));break;
+  case'Voice, no words':add('Voice',true);break;
+  case'Lo-fi':add('Mic 1',true);add('Mic 2',true);break;
+  case'Three tracks':['Part 1','Part 2','Part 3'].forEach(x=>add(x,false));break;
+  case'Toy box':add('Toy lead',false);break;
+  case'One synth, init patch':add('Synth (init patch)',false);break;
+  case'Hocket':['Hocket 1','Hocket 2','Hocket 3','Hocket 4'].forEach(x=>add(x,false));break;
+  case'Resample yourself':add('Sample – last week',true);break;
+  case'One room: {place}':add('Room – '+v.place,false,true);break}}
+ const pt=h.pitch;if(pt&&pt.raw){if(pt.raw==='Drone')add('Drone',false);if(pt.raw==='Pedal point')add('Pedal bass',false);if(pt.raw==='Sing it first')add('Hummed sketch',true)}
+ const m=h.method;if(m&&m.raw){if(m.raw==='Improvise, then transcribe')add('Improvisation',true);if(m.raw==='Score a scene')add('Video',true)}
+ // Ensembles or instruments named on any card (your own cards included)
+ if(!p.tracks.some(x=>!x.bus)){const txt=activeSuits().map(s=>state.hand[s]).filter(Boolean).map(x=>x.t+' '+x.d).join(' ');
+  for(const [re,list] of ENS)if(re.test(txt)){list.forEach(x=>add(x));break}
+  if(!p.tracks.some(x=>!x.bus))for(const i of L.inst)if(new RegExp('\\b'+i+'\\b','i').test(txt))add(i)}
+ if(!p.tracks.some(x=>!x.bus))['Track 1','Track 2','Track 3','Track 4'].forEach(x=>add(x,false));
+ if(h.vault)add('Vault – '+h.vault.t,true);
+ p.tracks.sort((a,b)=>a.bus-b.bus);
+ const TM=matOf('time')||{},BM=matOf('banned')||{};
+ if(TM.meter){p.num=TM.meter[0];p.den=TM.meter[1]}
+ p.T=TM;p.groups=TM.groups||(BM.groups&&BM.meter===`${p.num}/${p.den}`?BM.groups:null)||grp(`${p.num}/${p.den}`);
+ if(p.groups&&p.groups.reduce((a,b)=>a+b,0)!==p.num)p.groups=grp(`${p.num}/${p.den}`);
+ const L0=p.len||180,guide=p.len?'':' (guide)';
+ p.spb=p.num*(60/p.bpm)*(4/p.den);p.snap=!p.free&&!p.accel;
+ if(p.snap)p.bars=Math.max(1,Math.round(L0/p.spb));
+ const at=b=>Math.min(L0,b*p.spb);
+ if(p.shape){const tot=p.shape.reduce((a,x)=>a+x[1],0);
+  if(p.snap&&p.bars>=p.shape.length){// whole bars per section, largest remainder
+   const raw=p.shape.map(x=>p.bars*x[1]/tot),bb=raw.map(x=>Math.max(1,Math.floor(x)));let left=p.bars-bb.reduce((a,b)=>a+b,0);
+   const ord=raw.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]);for(let k=0;left>0;k++,left--)bb[ord[k%ord.length][1]]++;
+   while(left<0){const i=bb.indexOf(Math.max(...bb));bb[i]--;left++}
+   let pos=0;p.regions=p.shape.map(([n],i)=>{const a=pos;pos+=bb[i];return[n,at(a),i===bb.length-1?L0:at(pos),a,pos]})}
+  else{let pos=0;p.regions=p.shape.map(([n,w])=>{const a=pos;pos+=L0*w/tot;return[n,a,pos]})}}
+ const mk=(label,frac)=>{if(p.snap){const b=Math.round(p.bars*frac);p.marks.push([`${label} · bar ${b+1}${guide}`,at(b)])}else p.marks.push([label+guide,L0*frac])};
+ if(p.golden)mk('Golden section 61.8%',.618);
+ if(p.half)mk('Half-time',.5);
+ if(p.len)p.marks.push(['End – '+p.len+'s',p.len]);
+ p.L0=L0;return p}
+function rpp(){
+ const p=plan(),q=s=>'"'+String(s).replace(/"/g,"'").replace(/[\r\n]+/g,' ')+'"',r3=x=>Math.round(x*1000)/1000;
+ const o=[`<REAPER_PROJECT 0.1 "7.0" ${Math.floor(Date.now()/1000)}`,`  TEMPO ${p.bpm} ${p.num} ${p.den}`,'  <NOTES 0 2',...briefText().split('\n').map(l=>'    |'+l),'  >'];
+ let id=1;o.push(`  MARKER ${id++} 0 ${q('Week '+state.week)} 0`);
+ for(const [n,pos] of p.marks)o.push(`  MARKER ${id++} ${r3(pos)} ${q(n)} 0`);
+ for(const [n,a,b] of p.regions||[]){o.push(`  MARKER ${id} ${r3(a)} ${q(n)} 1`,`  MARKER ${id} ${r3(b)} "" 1`);id++}
+ if(p.accel)o.push('  <TEMPOENVEX','    ACT 1 -1','    VIS 1 0 1','    LANEHEIGHT 0 0','    ARM 0','    DEFSHAPE 0 -1 -1',`    PT 0 ${p.bpm} 0`,`    PT ${r3(p.L0)} ${p.bpm*2} 0`,'  >');
+ const fx=ls.get('solo-fx');let armed=false;
+ const M={p,P:matOf('pitch'),T:p.T},hx=n=>n.toString(16).padStart(2,'0');
+ const item=(nm,ev)=>{const PQ=960,evs=[];for(const e of ev)for(const m of e.notes||[e.m]){evs.push([Math.round(e.t*PQ),1,0x90,m,96],[Math.round((e.t+e.d)*PQ),0,0x80,m,0])}
+  evs.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const end=Math.round(Math.max(...ev.map(e=>e.t+e.d))*PQ);let last=0;
+  const lines=evs.map(x=>{const l=`        E ${x[0]-last} ${hx(x[2])} ${hx(x[3])} ${hx(x[4])}`;last=x[0];return l});
+  return['    <ITEM','      POSITION 0',`      LENGTH ${r3(end/PQ*60/p.bpm)}`,`      NAME ${q(nm)}`,'      <SOURCE MIDI','        HASDATA 1 960 QN',...lines,`        E ${end-last} b0 7b 00`,'      >','    >']};
+ const extra=[];if(M.P){const mo=motifEvents(M),hm=harmonyEv(M.P);
+  if(mo.length)extra.push({n:'Motif – '+M.P.label,a:false,items:item('Motif',mo)});
+  if(hm.length)extra.push({n:(M.P.chords?'Progression – ':'Harmony – ')+M.P.label,a:false,items:item(M.P.chords?'Progression':'Harmony',hm)})}
+ const all=[...p.tracks.filter(t=>!t.bus),...extra,...p.tracks.filter(t=>t.bus)];
+ for(const t of all){const inst=!t.bus&&fx&&fx.chain&&(!t.a||fx.audio);const midi=!t.bus&&(!t.a||inst);
+  o.push('  <TRACK',`    NAME ${q(t.n)}`);
+  if(midi){o.push(`    REC ${inst&&!armed?1:0} 6112 1 0 0 0 0 0`);if(inst)armed=true}else if(!t.bus)o.push('    REC 0 0 0 0 0 0 0 0');
+  o.push('    NCHAN 2');
+  if(inst)o.push(...fx.chain.map(l=>'    '+l.replace(/^(\s*FXID )\{[^}]*\}/,(m,a)=>a+guid())));
+  if(t.items)o.push(...t.items);
+  o.push('  >')}
+ o.push('>');return o.join('\n')+'\n'}
+const guid=()=>'{'+([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^Math.random()*16>>c/4).toString(16)).toUpperCase()+'}';
+function fxChain(text){const L=text.split(/\r?\n/),i=L.findIndex(l=>/^\s*<FXCHAIN\b/.test(l));if(i<0)return null;
+ let d=0,j=i;for(;j<L.length;j++){const s=L[j].trim();if(s.startsWith('<'))d++;else if(s==='>'&&--d===0)break}
+ if(d!==0)return null;const blk=L.slice(i,j+1),ind=Math.min(...blk.filter(l=>l.trim()).map(l=>l.match(/^\s*/)[0].length));
+ return blk.map(l=>l.slice(ind))}
+function fxStatus(){const fx=ls.get('solo-fx');$('fxAudio').checked=!!(fx&&fx.audio);
+ $('fxStatus').textContent=fx&&fx.chain?`Every new track gets: ${fx.name}. The first instrument track is record-armed, so your MIDI keyboard plays it straight away.`:'Not set up. Tracks will be empty.'}
+$('fxFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const chain=fxChain(await f.text());e.target.value='';
+ if(!chain){$('fxStatus').textContent='No plugin found in that file. Make sure the track has Kontakt on it when you save the template.';return}
+ const names=chain.map(l=>(l.match(/^\s*<(?:VST|VST3|AU|CLAP|JS|DX)\w*\s+"([^"]+)"/)||[])[1]).filter(Boolean);
+ const old=ls.get('solo-fx');ls.set('solo-fx',{chain,name:names.join(', ')||'your instrument',audio:old?!!old.audio:true});fxStatus()});
+$('fxClear').addEventListener('click',()=>{try{localStorage.removeItem('solo-fx')}catch(e){}fxStatus()});
+$('fxAudio').addEventListener('change',e=>{const fx=ls.get('solo-fx');if(fx){fx.audio=e.target.checked;ls.set('solo-fx',fx)}else e.target.checked=false});
+fxStatus();
+$('rppBtn').addEventListener('click',()=>{download(new Blob([rpp()],{type:'application/octet-stream'}),`Week-${state.week}-brief.rpp`,ls.get('solo-fx')?'REAPER project saved.':'Saved. Tracks are empty: set up your instrument under REAPER setup.')});
+/* ---------- Material: events in quarter-note beats ---------- */
+function matOf(s){const c=state.hand[s];if(!c||s==='vault'||s==='house'||!activeSuits().includes(s))return null;if(c.m===undefined)c.m=mat(c);return c.m}
+function material(){const p=plan();return{p,P:matOf('pitch'),T:p.T||{}}}
+const relTo=(pc,root)=>((pc-root)%12+12)%12;
+function scaleEv(P){let ns;if(P.order)ns=P.line;else{const b=near(P.root,60);ns=[...[...new Set(P.set.map(pc=>relTo(pc,P.root)))].sort((a,c)=>a-c).map(x=>b+x),b+12];
+  if(P.set2){const r2=P.set2[0],b2=near(r2,ns[ns.length-1]+2);ns.push(...[...new Set(P.set2.map(pc=>relTo(pc,r2)))].sort((a,c)=>a-c).map(x=>b2+x),b2+12)}}
+ return ns.map((m,i)=>({m,t:i*.5,d:i===ns.length-1?1:.5}))}
+function motifEvents(M){const P=M.P;if(!P||!P.line||!P.line.length)return[];const R=M.T&&M.T.rhythm,ev=[];let t=0;
+ if(R&&R.some(x=>!x.rest)){let i=0;for(const m of P.line){let x=R[i%R.length];while(x.rest){t+=x.d/4;i++;x=R[i%R.length]}ev.push({m,t,d:x.d/4});t+=x.d/4;i++}return ev}
+ P.line.forEach((m,k)=>{const d=k===P.line.length-1?1.5:M.p.free?[.5,.75,1,1.5][(m+k)%4]:.5;ev.push({m,t,d});t+=d});return ev}
+function harmonyEv(P){if(!P)return[];if(P.chords){let t=0;const o=[];for(const c of P.chords){if(c)o.push({notes:c.notes,t,d:2,v:.55});t+=2}return o}
+ return P.chord?[{notes:P.chord,t:0,d:4,v:.55}]:[]}
+function pulsePattern(p){const g=p.groups||[p.num],o=[];g.forEach((n,gi)=>{for(let k=0;k<n;k++)o.push(gi===0&&k===0?2:k===0?1:0)});return o}
+function clickEv(M,bars){const p=M.p,pat=pulsePattern(p),u=4/p.den,o=[],sil=M.T.silent;let t=0;
+ for(let b=0;b<bars;b++){const mute=sil&&b%sil===sil-1;for(const a of pat){if(!mute)o.push({m:a===2?76:a===1?77:42,t,d:Math.min(u,.25),v:a===2?.9:a===1?.7:.5});t+=u}}return o}
+function rhythmEv(R,times){const o=[];let t=0;for(let k=0;k<times;k++)for(const x of R){if(!x.rest)o.push({m:37,t,d:x.d/4*.9});t+=x.d/4}return o}
+function polyEv(M,cycles){const [a,b]=M.T.poly,C=Math.min(a,b),o=[];for(let k=0;k<cycles;k++){for(let i=0;i<a;i++)o.push({m:76,t:k*C+i*C/a,d:.1,v:i?.6:.9});for(let i=0;i<b;i++)o.push({m:77,t:k*C+i*C/b,d:.1,v:i?.6:.9})}return o}
+
+/* ---------- Audio ---------- */
+let AC=null,master=null,bus=null,metro=null,playing='';
+function ac(){if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;AC=new A();master=AC.createGain();master.gain.value=.6;const cp=AC.createDynamicsCompressor();master.connect(cp);cp.connect(AC.destination)}
+ if(AC.state==='suspended')AC.resume();return AC}
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(b,m,t,d,vel){const a=AC,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain(),f=a.createBiquadFilter();
+ o.type='triangle';o2.type='sine';o.frequency.value=hz(m);o2.frequency.value=hz(m)*2;g2.gain.value=.16;f.type='lowpass';f.frequency.value=Math.min(6000,hz(m)*6);
+ o.connect(f);o2.connect(g2);g2.connect(f);f.connect(g);g.connect(b);
+ const pk=.2*vel,dk=Math.min(.3,Math.max(.05,d));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+.012);g.gain.exponentialRampToValueAtTime(pk*.45,t+dk);g.gain.setTargetAtTime(0,t+Math.max(dk,d),.09);
+ o.start(t);o2.start(t);o.stop(t+d+.9);o2.stop(t+d+.9)}
+function tick(b,t,a,f){const o=AC.createOscillator(),g=AC.createGain(),v=a>=2?.5:a===1?.34:a===0?.2:.09;o.frequency.value=f||(a>=2?1760:a===1?1320:990);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(b);o.start(t);o.stop(t+.07)}
+function updPlay(){document.querySelectorAll('[data-play]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.play===playing))}
+function stopAll(){if(metro){clearInterval(metro);metro=null}if(bus&&AC){const b=bus;b.gain.setTargetAtTime(0,AC.currentTime,.02);setTimeout(()=>{try{b.disconnect()}catch(e){}},400)}bus=null;playing='';updPlay()}
+function newBus(tag){stopAll();const a=ac();if(!a){flash('This browser cannot play audio.');return null}bus=a.createGain();bus.connect(master);playing=tag;updPlay();return bus}
+function playEv(ev,bpm,tag){if(!ev.length)return;const b=newBus(tag);if(!b)return;const q=60/bpm,t0=AC.currentTime+.06;let end=0;
+ for(const e of ev){for(const m of e.notes||[e.m])tone(b,m,t0+e.t*q,e.d*q*.95,e.v||.7);end=Math.max(end,e.t+e.d)}
+ setTimeout(()=>{if(bus===b){bus=null;playing='';updPlay()}},(end*q+.6)*1000)}
+function startPulse(M){const b=newBus('click');if(!b)return;const p=M.p,T=M.T,pat=pulsePattern(p),u=4/p.den;let next=AC.currentTime+.06,i=0;const t0=next;
+ metro=setInterval(()=>{while(next<AC.currentTime+.12){const k=i%pat.length,bar=Math.floor(i/pat.length),mute=T.silent&&bar%T.silent===T.silent-1;
+  const bpm=p.accel?p.bpm*(1+Math.min(1,(next-t0)/p.L0)):p.bpm,dur=u*60/bpm;
+  if(!mute){tick(b,next,pat[k]);if(T.swing&&p.den===4)tick(b,next+dur*2/3,-1)}next+=dur;i++}},25)}
+function startPoly(M){const b=newBus('poly');if(!b)return;const [x,y]=M.T.poly,C=Math.min(x,y)*60/M.p.bpm;let next=AC.currentTime+.06;
+ metro=setInterval(()=>{while(next<AC.currentTime+.15){for(let i=0;i<x;i++)tick(b,next+i*C/x,i?0:2,i?1320:1760);for(let i=0;i<y;i++)tick(b,next+i*C/y,i?0:2,i?520:660);next+=C}},25)}
+function doPlay(k){if(playing===k){stopAll();return}const M=material(),P=M.P,p=M.p,bpm=p.free?84:p.bpm;
+ if(k==='scale'&&P)playEv(scaleEv(P),Math.max(80,Math.min(140,bpm)),k);
+ else if(k==='motif'&&P)playEv(motifEvents(M),bpm,k);
+ else if(k==='harm'&&P)playEv(harmonyEv(P),bpm,k);
+ else if(k==='click'&&!p.free)startPulse(M);
+ else if(k==='poly'&&M.T.poly)startPoly(M);
+ else if(k==='rhythm'&&M.T.rhythm)playEv(rhythmEv(M.T.rhythm,4).map(e=>({...e,m:P?near(P.root,57):57})),bpm,k)}
+
+/* ---------- MIDI file ---------- */
+function smf(){const M=material(),p=M.p,PPQ=480,tk=x=>Math.round(x*PPQ),enc=s=>[...new TextEncoder().encode(String(s).replace(/♭/g,'b').replace(/♯/g,'#').replace(/[–—]/g,'-').replace(/[“”]/g,'"').replace(/°/g,'dim').replace(/[^\x20-\x7e]/g,''))];
+ const vlq=n=>{const b=[n&127];while(n>>=7)b.unshift((n&127)|128);return b};
+ const meta=(t,ty,d)=>({t,o:0,b:[0xff,ty,...vlq(d.length),...d]});
+ const trk=(name,ev,ch)=>{const o=[meta(0,3,enc(name))];for(const e of ev)for(const m of e.notes||[e.m])o.push({t:tk(e.t),o:2,b:[0x90|ch,m,Math.round((e.v||.75)*127)]},{t:tk(e.t+e.d),o:1,b:[0x80|ch,m,0]});return o};
+ const us=Math.round(6e7/p.bpm),beats=x=>x*p.bpm/60;
+ const cond=[meta(0,3,enc(`Week ${state.week} brief`)),meta(0,0x51,[us>>16&255,us>>8&255,us&255]),meta(0,0x58,[p.num,Math.round(Math.log2(p.den)),24,8])];
+ for(const [n,a] of [...(p.regions||[]),...p.marks])cond.push(meta(tk(beats(a)),6,enc(n)));
+ const T=[cond];
+ if(M.P){T.push(trk('Scale – '+M.P.label,scaleEv(M.P),0));const mo=motifEvents(M);if(mo.length)T.push(trk('Motif',mo,0));const hm=harmonyEv(M.P);if(hm.length)T.push(trk(M.P.chords?'Progression':'Harmony',hm,1))}
+ if(!p.free)T.push(trk(`Pulse – ${p.num}/${p.den}${p.den!==4&&p.groups?' ('+p.groups.join('+')+')':''}`,clickEv(M,4),9));
+ if(M.T.rhythm)T.push(trk('Rhythm cell',rhythmEv(M.T.rhythm,4),9));
+ if(M.T.poly)T.push(trk('Polyrhythm '+M.T.poly.join(':'),polyEv(M,4),9));
+ const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>8&255,n&255],str=s=>[...s].map(c=>c.charCodeAt(0));
+ const out=[...str('MThd'),...u32(6),...u16(1),...u16(T.length),...u16(PPQ)];
+ for(const evs of T){evs.sort((a,b)=>a.t-b.t||a.o-b.o);let last=0;const d=[];for(const e of evs){d.push(...vlq(e.t-last),...e.b);last=e.t}d.push(0,0xff,0x2f,0);out.push(...str('MTrk'),...u32(d.length),...d)}
+ return new Uint8Array(out)}
+/* Saving files: a published page saves through the viewer (zip only for these types); a local copy downloads directly */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zip(name,data){const nm=new TextEncoder().encode(name);let c=0xFFFFFFFF;for(const b of data)c=CRC[(c^b)&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+ const u16=n=>[n&255,n>>8&255],u32=n=>[n&255,n>>>8&255,n>>>16&255,n>>>24&255],d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ const common=[...u16(20),...u16(0x0800),...u16(0),...u16(tm),...u16(dt),...u32(c),...u32(data.length),...u32(data.length),...u16(nm.length),...u16(0)];
+ const loc=new Uint8Array([...u32(0x04034b50),...common,...nm]),cen=new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(0),...nm]);
+ const end=new Uint8Array([...u32(0x06054b50),0,0,0,0,...u16(1),...u16(1),...u32(cen.length),...u32(loc.length+data.length),0,0]);return new Blob([loc,data,cen,end])}
+let dlCap;const dlReady=(window.claude&&window.claude.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null)).then(x=>dlCap=x);
+async function download(blob,name,okMsg){const inFrame=window.self!==window.top||!!window.claude;
+ if(!inFrame){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);flash(okMsg);return true}
+ const d=dlCap===undefined?await dlReady:dlCap;if(!d){flash('Saving files is not available in this view.');return false}
+ const direct=/\.(json|txt|csv|md)$/i.test(name);
+ try{if(direct){await d.save({filename:name,data:blob});flash(okMsg)}else{await d.save({filename:name.replace(/\.[^.]+$/,'')+'.zip',data:zip(name,new Uint8Array(await blob.arrayBuffer()))});flash(okMsg+' Unzip it to get the '+name.split('.').pop().toUpperCase()+' file.')}return true}
+ catch(e){const c=e&&e.code;flash(c==='declined'?'Download cancelled.':c==='rate_limited'?'A save is already waiting for you. Try again in a moment.':c==='host_unavailable'?'This app cannot save files. Open the page in a browser to download.':'The file could not be saved here.')}return false}
+
+/* ---------- Material panel ---------- */
+const fmt=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+function kbd(P){const W=[0,2,4,5,7,9,11],BX={1:1,3:2,6:4,8:5,10:6};let s='';
+ W.forEach((pc,i)=>s+=`<rect class="kw" x="${i*20+.5}" y=".5" width="20" height="72"/>`);
+ for(const pc in BX)s+=`<rect class="kb" x="${BX[pc]*20-5.5}" y=".5" width="12" height="44"/>`;
+ for(let pc=0;pc<12;pc++){const w=W.indexOf(pc),cx=w>=0?w*20+10.5:BX[pc]*20+.5,cy=w>=0?60:34;
+  if(pc===P.root)s+=`<circle class="dr" cx="${cx}" cy="${cy}" r="5"/>`;
+  else if(P.set.includes(pc))s+=`<circle class="${w<0?'db':'d'}" cx="${cx}" cy="${cy}" r="4"/>`;
+  else if(P.set2&&P.set2.includes(pc))s+=`<circle class="d2" cx="${cx}" cy="${cy}" r="4"/>`}
+ return`<svg class="kbd" viewBox="0 0 141 73" role="img" aria-label="Keyboard showing ${esc(P.set.map(nn).join(' '))}">${s}</svg>`}
+function rgrid(R){let s='',i=0;for(const x of R)for(let k=0;k<x.d;k++,i++)s+=`<b class="${x.rest?'':k?'sus':'on'}${i%4===0?' beat':''}"></b>`;return`<div class="rgrid" role="img" aria-label="Rhythm cell">${s}</div>`}
+function renderMat(){const el=$('mat');if(!activeSuits().some(s=>state.hand[s])){el.innerHTML='<p class="matempty">Deal a hand to get material.</p>';return}
+ const M=material(),p=M.p,P=M.P,T=M.T,on=s=>activeSuits().includes(s)&&state.hand[s]?state.hand[s]:null;
+ const btn=(k,label)=>`<button class="btn ghost sm" data-play="${k}" aria-pressed="${playing===k}">${label}</button>`;
+ const row=(suit,name,big,em,body)=>`<div class="mrow"><div class="ml"><span>${ico(suit)}${name}</span><b>${esc(big)}</b>${em?`<em>${esc(em)}</em>`:''}</div><div class="mc">${body}</div></div>`;
+ let h='';
+ if(P){const sp=speller(P),order=P.order?P.set:[...new Set(P.set)].sort((a,b)=>relTo(a,P.root)-relTo(b,P.root));
+  const names=l=>l.map(pc=>`<span${pc===P.root?' class="r"':''}>${sp(pc)}</span>`).join(' ');
+  const s2=P.set2?`<p class="names"><span class="lab">over</span>${(s2p=>P.set2.slice().sort((a,b)=>relTo(a,P.set2[0])-relTo(b,P.set2[0])).map(s2p).join(' '))(speller({root:P.set2[0],set:P.set2}))}</p>`:'';
+  let b=`<div class="ptop">${kbd(P)}<div><p class="names">${names(order)}</p>${s2}${P.note?`<p class="note">${esc(P.note)}</p>`:''}</div></div>`;
+  if(P.line&&P.line.length)b+=`<p class="mline"><span class="lab">Motif</span>${P.line.map(sp).join(' · ')}${T.rhythm?` <span class="lab">· in the rhythm of ${T.rsrc}</span>`:''}</p>`;
+  if(P.chords)b+=`<div class="chs"><span class="lab">Progression</span>${P.chords.map(c=>c?`<span>${esc(c.name||sp(c.pc)+c.q+(c.over!=null?'/'+sp(c.over):''))}<small>${c.roman}</small></span>`:'<span class="rest">rest</span>').join('')}</div>`;
+  b+=`<div class="row">${btn('scale',P.order?'Row':'Scale')}${P.line&&P.line.length&&!P.order?btn('motif','Motif'):''}${harmonyEv(P).length?btn('harm',P.chords?'Progression':'Harmony'):''}<button class="btn ghost sm" data-remat="pitch">${P.tag?'Another suggestion':P.order?'Another row':'Another motif'}</button></div>`;
+  h+=row('pitch','Pitch',P.label,P.tag,b)}
+ else if(on('pitch'))h+=row('pitch','Pitch',on('pitch').t,'',`<p class="note">This card is about how you treat pitch, not which notes. Nothing to generate.</p>`);
+ {const tc=on('time');let b='';
+  if(p.free)b=`<p class="note">Free time. No grid and no click; the motif plays rubato.</p>`;
+  else{const g=p.groups||[p.num];
+   b+=`<p class="big-t">${p.num}/${p.den}${p.den!==4&&g.length>1?` <span class="lab">grouped ${g.join('+')}</span>`:''}${p.accel?` <span class="lab">rising to ${p.bpm*2} BPM</span>`:''}${T.swing?' <span class="lab">swung</span>':''}</p>`;
+   b+=`<div class="beats" aria-hidden="true">${g.map((n,gi)=>`<span class="g">${Array.from({length:n},(_,k)=>`<i class="${gi===0&&k===0?'a2':k===0&&g.length>1?'a':''}"></i>`).join('')}</span>`).join('')}</div>`;
+   if(T.silent)b+=`<p class="note">One bar in every ${T.silent} is silent, and the click drops out there too.</p>`;
+   if(T.rhythm)b+=`<div><p class="mline" style="margin-bottom:6px"><span class="lab">Rhythm cell, one square per semiquaver</span></p>${rgrid(T.rhythm)}</div>`;
+   if(T.poly)b+=`<p class="mline"><span class="lab">Polyrhythm</span>${T.poly[0]} high against ${T.poly[1]} low</p>`;
+   const re=tc&&['In {meter}','Changing meter','Additive rhythm','Ostinato'].includes(tc.raw)&&(T.groups&&T.groups.length>1&&new Set(T.groups).size>1||T.rhythm);
+   b+=`<div class="row">${btn('click','Click')}${T.poly?btn('poly','Play '+T.poly.join(':')):''}${T.rhythm?btn('rhythm','Rhythm'):''}${re?`<button class="btn ghost sm" data-remat="time">${T.rhythm?'Another cell':'Another grouping'}</button>`:''}</div>`}
+  h+=row('time','Pulse',p.free?'No pulse':`${p.bpm} BPM`,tc?'':'No Time card: a default to push against',b)}
+ {const fc=on('form'),L0=p.L0,regs=p.regions||(p.snap?[['Whole piece',0,L0,0,p.bars]]:[['Whole piece',0,L0]]),marks=p.marks.filter(m=>!/^End/.test(m[0]));
+  const sub=p.snap?`${p.bars} bars of ${p.num}/${p.den} at ${p.bpm} BPM`:p.accel?'The tempo keeps rising, so this map is in time, not bars.':'Free time, so this map is in minutes and seconds.';
+  const tl=`<div class="tl" style="margin-top:${marks.length*18+4}px">${regs.map(([n,a,b2,ba,bb])=>`<div class="sg" style="flex:${Math.max(.001,b2-a).toFixed(3)} 1 0"><b title="${esc(n)}">${esc(n)}</b><span>${ba!=null?(bb-ba>1?`bars ${ba+1}–${bb}`:`bar ${bb}`):fmt(a)+'–'+fmt(b2)}</span></div>`).join('')}${marks.map(([n,t],i)=>`<i class="mk${t/L0>.55?' rt':''}" style="left:${(t/L0*100).toFixed(2)}%;top:-${i*18+18}px"><span>${esc(n)}</span></i>`).join('')}</div><div class="tlax"><span>0:00</span><span>${fmt(L0/2)}</span><span>${fmt(L0)}</span></div>`;
+  h+=row('form','Shape',p.len?fmt(p.len):fmt(L0)+' guide',fc?'':'No Form card: the shape is yours',`<p class="note" style="margin:0">${sub}</p><div>${tl}</div>`)}
+ el.innerHTML=h}
+$('mat').addEventListener('click',e=>{const rm=e.target.closest('[data-remat]'),b=e.target.closest('[data-play]');
+ if(rm){const c=state.hand[rm.dataset.remat];if(c){stopAll();c.m=mat(c);render()}return}
+ if(b)doPlay(b.dataset.play)});
+$('midiBtn').addEventListener('click',()=>{if(!activeSuits().some(s=>state.hand[s])){flash('Deal a hand first.');return}
+ download(new Blob([smf()],{type:'audio/midi'}),`Week-${state.week}-material.mid`,'MIDI saved: scale, motif, harmony and pulse on separate tracks.')});
+document.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select,[contenteditable]'))return;
+ const k=e.key.toLowerCase(),map={s:'scale',m:'motif',h:'harm',c:'click'};
+ if(k==='escape'){stopAll();return}if(k==='d'){deal();return}if(map[k]){e.preventDefault();doPlay(map[k])}});
+/* Phone: the hand is a sideways row of cards */
+const hand=$('hand'),isRow=()=>getComputedStyle(hand).gridAutoFlow.includes('column');
+function cardIdx(){const cs=[...hand.querySelectorAll('.card')];if(!cs.length)return[0,0,cs];const x=hand.getBoundingClientRect().left;let best=0,bd=1e9;
+ cs.forEach((c,i)=>{const d=Math.abs(c.getBoundingClientRect().left-x-parseFloat(getComputedStyle(hand).paddingLeft));if(d<bd){bd=d;best=i}});return[best,cs.length,cs]}
+function updPos(){const [i,n]=cardIdx();$('cardPos').textContent=n?`Card ${i+1} of ${n}`:'';$('prevCard').disabled=i<=0;$('nextCard').disabled=i>=n-1}
+function goCard(d){const [i,n,cs]=cardIdx();const j=Math.max(0,Math.min(n-1,i+d));if(cs[j])cs[j].scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest',inline:'start'})}
+$('prevCard').addEventListener('click',()=>goCard(-1));$('nextCard').addEventListener('click',()=>goCard(1));
+let posT;hand.addEventListener('scroll',()=>{clearTimeout(posT);posT=setTimeout(updPos,60)},{passive:true});
+document.addEventListener('keydown',e=>{if(!isRow()||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select'))return;if(e.key==='ArrowLeft'){e.preventDefault();goCard(-1)}if(e.key==='ArrowRight'){e.preventDefault();goCard(1)}});
+new MutationObserver(()=>requestAnimationFrame(updPos)).observe(hand,{childList:true});addEventListener('resize',updPos);
+/* Backup and restore */
+const BK=['solo-state','solo-hist','solo-fx'];let bkPending=null;
+function bkStatus(){const t=ls.get('solo-lastbackup');$('bkStatus').textContent=t?`Last backup saved ${new Date(t).toLocaleDateString()}.`:'No backup saved from this browser yet.'}
+$('bkSave').addEventListener('click',async()=>{const data={};for(const k of BK){const v=ls.get(k);if(v!=null)data[k]=v}const d=new Date();
+ const ok=await download(new Blob([JSON.stringify({app:'solo-brief-deck',version:1,saved:d.toISOString(),data})],{type:'application/json'}),`solo-brief-deck-backup-${d.toISOString().slice(0,10)}.json`,'Backup saved.');
+ if(ok){ls.set('solo-lastbackup',Date.now());bkStatus()}});
+$('bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let j=null;try{j=JSON.parse(await f.text())}catch(_){}
+ const st=j&&j.data&&j.data['solo-state'],h=j&&j.data&&j.data['solo-hist'];
+ if(!j||j.app!=='solo-brief-deck'||!st||typeof st!=='object'||(h!=null&&!Array.isArray(h))){$('bkConfirm').hidden=true;$('bkStatus').textContent='That file is not a backup from this deck. Choose a file saved with Save backup.';return}
+ bkPending=j.data;const nv=typeof st.vault==='string'?st.vault.split('\n').filter(x=>x.trim()).length:0;
+ $('bkMsg').textContent=`Backup from ${j.saved?new Date(j.saved).toLocaleDateString():'an unknown date'}: ${nv} vault track${nv===1?'':'s'}, ${h?h.length:0} saved brief${h&&h.length===1?'':'s'}. Restoring replaces everything on this device.`;$('bkConfirm').hidden=false});
+$('bkNo').addEventListener('click',()=>{bkPending=null;$('bkConfirm').hidden=true});
+$('bkYes').addEventListener('click',()=>{if(!bkPending)return;stopAll();
+ try{for(const k of BK){if(k in bkPending)localStorage.setItem(k,JSON.stringify(bkPending[k]));else localStorage.removeItem(k)}localStorage.setItem('solo-restored','1')}
+ catch(_){$('bkStatus').textContent='This browser is not letting the page store data, so the backup could not be restored.';return}location.reload()});
+bkStatus();
+try{if(localStorage.getItem('solo-restored')){localStorage.removeItem('solo-restored');setTimeout(()=>flash('Backup restored.'),300)}}catch(_){}
+window.__rpp=rpp;window.__smf=smf;window.__state=state;
+chips();hist();
+if(activeSuits().some(s=>state.hand[s])){for(const s of activeSuits())if(s!=='vault'&&!state.hand[s])state.hand[s]=draw(s);render()}else deal();
+}
+</script>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol==='https:'||location.hostname==='localhost'))
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if(navigator.storage&&navigator.storage.persist&&window.self===window.top)navigator.storage.persist().catch(()=>{});
+</script>
+</body>
+</html>
